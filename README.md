@@ -35,3 +35,7 @@ $ npm run test:e2e
 # test coverage
 $ npm run test:cov
 ```
+
+## Environment variable
+
+At the root of the application is a environment variable (.env) that stores unique data. You can write all data related to the server configuration (port, database password, etc.) there. The variable should not be included in git ( must be in .gitignore ). To initialize the data in this variable, there is a .env.sample file that shows an example of how to initialize the fields in .env.
