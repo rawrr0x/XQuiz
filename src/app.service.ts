@@ -1,10 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-
-export interface HealthCheckResponse {
-  status_code: HttpStatus;
-  detail: string;
-  result: string;
-}
+import { HealthCheckResponse } from './interfaces/healthCheckResponce';
 
 @Injectable()
 export class AppService {
