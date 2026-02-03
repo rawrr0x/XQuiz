@@ -53,3 +53,19 @@ Create container
 ```bash
 $ docker run -p port:5000 xquiz-backend
 ```
+# DB migrations
+
+In package.json we have ready-made commands for migrations.
+
+Generate migration:
+```bash
+# npx typeorm-ts-node-commonjs migration:generate <path/to/migration> -d <path/to/data-source.ts>
+$ npm run migration:generate
+```
+Run migration:
+```bash
+# npx typeorm-ts-node-commonjs migration:run -d <path/to/data-source.ts>
+$ npm run migration:run
+```
+
+Also you can add custom commands or use commands from [TypeOrm docs](https://typeorm.io/docs/migrations/setup)
