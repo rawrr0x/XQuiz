@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { HealthCheckResponse } from './interfaces/healthCheckResponce';
+import { HealthCheckResponse } from './common/interfaces/healthCheckResponce';
 
 @Injectable()
 export class AppService {
