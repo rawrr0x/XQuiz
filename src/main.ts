@@ -11,6 +11,11 @@ async function bootstrap() {
     }),
   });
 
+  // CORS
+  app.enableCors({
+    origin: [process.env.CLIENT_ORIGIN],
+  });
+
   // Swagger config
   const config = new DocumentBuilder()
     .setTitle('XQuiz')

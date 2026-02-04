@@ -1,12 +1,7 @@
-import { Controller, Get, HttpStatus } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ApiTags } from '@nestjs/swagger';
-
-interface HealthCheckResponse {
-  status_code: HttpStatus;
-  detail: string;
-  result: string;
-}
+import { HealthCheckResponse } from './interfaces/healthCheckResponce';
 
 @ApiTags('healthcheck')
 @Controller()
