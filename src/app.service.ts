@@ -1,9 +1,9 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { HealthCheckResponse } from './common/interfaces/healthCheckResponce';
+import { GeneralResponce } from './common/interfaces/generalResponse';
 
 @Injectable()
 export class AppService {
-  async healthCheck(): Promise<HealthCheckResponse> {
+  async healthCheck(): Promise<GeneralResponce<string>> {
     return {
       status_code: HttpStatus.OK,
       detail: 'ok',

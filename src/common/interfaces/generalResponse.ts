@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 
-export interface HealthCheckResponse {
+export interface GeneralResponce<T> {
   status_code: HttpStatus;
-  detail: string;
+  detail: T;
   result: string;
 }

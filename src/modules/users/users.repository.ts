@@ -1,0 +1,28 @@
+import { InjectRepository } from '@nestjs/typeorm';
+import { BaseRepository } from '../../common/base.repository';
+import { User } from './user.entity';
+import { Repository } from 'typeorm';
+import { Injectable } from '@nestjs/common';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+
+@Injectable()
+export class UserRepository extends BaseRepository<User> {
+  constructor(@InjectRepository(User) userRepository: Repository<User>) {
+    super(userRepository);
+  }
+
+  async findOneByEmail(email: string): Promise<User | null> {
+    return this.repository.findOneBy({ email });
+  }
+
+  async create(dto: CreateUserDto): Promise<User> {
+    const user = this.repository.create(dto);
+    return this.repository.save(user);
+  }
+
+  async update(id: number, dto: UpdateUserDto): Promise<User | null> {
+    await this.repository.update(id, dto);
+    return this.findOneById(id);
+  }
+}
