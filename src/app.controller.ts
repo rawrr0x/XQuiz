@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ApiTags } from '@nestjs/swagger';
-import { HealthCheckResponse } from './interfaces/healthCheckResponce';
+import { HealthCheckResponse } from './common/interfaces/healthCheckResponce';
 
 @ApiTags('healthcheck')
 @Controller()
