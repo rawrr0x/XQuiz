@@ -10,8 +10,6 @@ import { PaginatedResult } from 'src/common/pagination/paginated-result.interfac
 @Injectable()
 export class UsersService {
   constructor(private readonly userRepository: UserRepository) {}
-  //add pagination -->
-
   async findAll(
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<User[]>> {
