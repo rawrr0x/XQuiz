@@ -1,38 +1,52 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { UserRepository } from './users.repository';
 import { User } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import * as bcrypt from 'bcrypt';
+import { PaginationDto } from 'src/common/pagination/pagination.dto';
+import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly userRepository: UserRepository) {}
+  //add pagination -->
 
-  async findAll(): Promise<User[]> {
+  async findAll(
+    paginationDto: PaginationDto,
+  ): Promise<PaginatedResult<User[]>> {
     Logger.log('GET:/users -> all users have been received');
-    return this.userRepository.findAll();
+    return this.userRepository.findAll(paginationDto);
   }
 
   async findById(id: number): Promise<User | null> {
     const res = await this.userRepository.findOneById(id);
     if (!res) {
-      Logger.error(NotFoundException);
+      throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
     }
     Logger.log(`GET:/users/${id} -> user with ID:${id} have been received`);
     return res;
   }
 
-  async create(dto: CreateUserDto) {
-    return this.userRepository.create(dto);
+  async create(dto: CreateUserDto): Promise<User> {
+    const { email, password } = dto;
+    const hash = await bcrypt.hash(password, 5);
+
+    Logger.log('POST:/users -> user have been created');
+    return this.userRepository.create(email, hash);
   }
 
   async update(id: number, dto: UpdateUserDto): Promise<User | null> {
-    return this.userRepository.update(id, dto);
+    const res = await this.userRepository.update(id, dto);
+    if (!res) {
+      throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
+    }
+    Logger.log(`UPDATE:/users -> user with ID:${id} have been updated`);
+    return res;
   }
 
   async delete(id: number): Promise<void> {
+    Logger.log(`DELETE:/users -> user with ID${id} have been deleted`);
     return this.userRepository.delete(id);
   }
-
-  //ADD TESTING
 }

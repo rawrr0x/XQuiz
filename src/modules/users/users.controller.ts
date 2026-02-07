@@ -3,18 +3,19 @@ import {
   Controller,
   Delete,
   Get,
-  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { GeneralResponce } from 'src/common/interfaces/generalResponse';
 import { User } from './user.entity';
+import { PaginationDto } from 'src/common/pagination/pagination.dto';
+import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
 
 @ApiTags('users')
 @Controller('users')
@@ -22,61 +23,36 @@ export class UsersController {
   constructor(private readonly userService: UsersService) {}
 
   @Get()
-  async getAll(): Promise<GeneralResponce<User[]>> {
-    const res = await this.userService.findAll();
-    return {
-      status_code: HttpStatus.OK,
-      detail: res,
-      result: 'working',
-    };
+  async getAll(
+    @Query() paginationDto: PaginationDto,
+  ): Promise<PaginatedResult<User[]>> {
+    return this.userService.findAll(paginationDto);
   }
 
   @Get(':id')
   async getOneById(
     @Param('id', ParseIntPipe) id: number,
-  ): Promise<GeneralResponce<User | null>> {
-    const res = await this.userService.findById(id);
-    return {
-      status_code: HttpStatus.OK,
-      detail: res,
-      result: 'working',
-    };
+  ): Promise<User | null> {
+    return this.userService.findById(id);
   }
 
   @Post()
   async create(
     @Body() createUserDto: CreateUserDto,
-  ): Promise<GeneralResponce<User>> {
-    const res = await this.userService.create(createUserDto);
-    return {
-      status_code: HttpStatus.OK,
-      detail: res,
-      result: 'working',
-    };
+  ): Promise<User | undefined> {
+    return this.userService.create(createUserDto);
   }
 
   @Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
-  ): Promise<GeneralResponce<User | null>> {
-    const res = await this.userService.update(id, updateUserDto);
-    return {
-      status_code: HttpStatus.OK,
-      detail: res,
-      result: 'working',
-    };
+  ): Promise<User | null> {
+    return this.userService.update(id, updateUserDto);
   }
 
   @Delete(':id')
-  async elete(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<GeneralResponce<string>> {
+  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userService.delete(id);
-    return {
-      status_code: HttpStatus.OK,
-      detail: `user with ID:${id} have been deleted`,
-      result: 'working',
-    };
   }
 }
