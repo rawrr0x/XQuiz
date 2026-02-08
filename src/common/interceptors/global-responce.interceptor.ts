@@ -10,11 +10,6 @@ import { Observable } from 'rxjs';
 
 export interface ApiResponse<T> {
   status_code: HttpStatus;
-  meta?: {
-    total?: number;
-    page?: number;
-    limit?: number;
-  };
   detail: T;
   result: string;
 }
@@ -29,7 +24,6 @@ export class ResponseInterceptor<T> implements NestInterceptor<ApiResponse<T>> {
       map((detail) => {
         return {
           status_code: HttpStatus.OK,
-          meta: detail?.meta,
           detail: detail.detail ?? (detail as T),
           result: 'working',
         };
