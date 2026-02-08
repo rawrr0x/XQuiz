@@ -10,7 +10,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
@@ -22,6 +22,7 @@ import { PaginatedResult } from 'src/common/pagination/paginated-result.interfac
 export class UsersController {
   constructor(private readonly userService: UsersService) {}
 
+  @ApiOperation({ summary: 'Get all users' })
   @Get()
   async getAll(
     @Query() paginationDto: PaginationDto,
@@ -29,6 +30,7 @@ export class UsersController {
     return this.userService.findAll(paginationDto);
   }
 
+  @ApiOperation({ summary: 'Get one user by id' })
   @Get(':id')
   async getOneById(
     @Param('id', ParseIntPipe) id: number,
@@ -36,6 +38,7 @@ export class UsersController {
     return this.userService.findById(id);
   }
 
+  @ApiOperation({ summary: 'Create user' })
   @Post()
   async create(
     @Body() createUserDto: CreateUserDto,
@@ -43,6 +46,7 @@ export class UsersController {
     return this.userService.create(createUserDto);
   }
 
+  @ApiOperation({ summary: 'Update user' })
   @Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -51,6 +55,7 @@ export class UsersController {
     return this.userService.update(id, updateUserDto);
   }
 
+  @ApiOperation({ summary: 'Delete user' })
   @Delete(':id')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userService.delete(id);
