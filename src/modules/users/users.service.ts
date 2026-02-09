@@ -6,6 +6,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
 import { PaginationDto } from 'src/common/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
+import { HASH_SALT } from 'src/common/constants';
 
 @Injectable()
 export class UsersService {
@@ -28,7 +29,13 @@ export class UsersService {
 
   async create(dto: CreateUserDto): Promise<User> {
     const { email, password } = dto;
-    const hash = await bcrypt.hash(password, 5);
+    const user = await this.userRepository.findOneByEmail(email);
+
+    if (user) {
+      throw new HttpException('USER ALREADY EXISTS', HttpStatus.NOT_FOUND);
+    }
+
+    const hash = await bcrypt.hash(password, HASH_SALT);
 
     Logger.log('POST:/users -> user have been created');
     return this.userRepository.create(email, hash);
