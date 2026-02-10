@@ -7,5 +7,8 @@ export class User extends BaseEntity {
   email: string;
 
   @Column()
+  name: string;
+
+  @Column()
   password: string;
 }

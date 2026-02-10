@@ -15,8 +15,12 @@ export class UserRepository extends BaseRepository<User> {
     return this.repository.findOneBy({ email });
   }
 
-  async create(email: string, password: string): Promise<User> {
-    const user = this.repository.create({ email: email, password: password });
+  async create(email: string, name: string, password: string): Promise<User> {
+    const user = this.repository.create({
+      email: email,
+      name: name,
+      password: password,
+    });
     return this.repository.save(user);
   }
 

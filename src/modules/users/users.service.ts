@@ -28,7 +28,7 @@ export class UsersService {
   }
 
   async create(dto: CreateUserDto): Promise<User> {
-    const { email, password } = dto;
+    const { email, name, password } = dto;
     const user = await this.userRepository.findOneByEmail(email);
 
     if (user) {
@@ -38,7 +38,7 @@ export class UsersService {
     const hash = await bcrypt.hash(password, HASH_SALT);
 
     Logger.log('POST:/users -> user have been created');
-    return this.userRepository.create(email, hash);
+    return this.userRepository.create(email, name, hash);
   }
 
   async update(id: number, dto: UpdateUserDto): Promise<User | null> {
