@@ -27,6 +27,16 @@ export class UsersService {
     return res;
   }
 
+  async getUserInfo(email: string) {
+    const user = await this.userRepository.findOneByEmail(email);
+
+    if (!user) {
+      throw new HttpException('USER DOESN`T EXIST', HttpStatus.NOT_FOUND);
+    }
+
+    return user;
+  }
+
   async create(dto: CreateUserDto): Promise<User> {
     const { email, name, password } = dto;
     const user = await this.userRepository.findOneByEmail(email);
