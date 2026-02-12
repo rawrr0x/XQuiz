@@ -8,6 +8,8 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -16,6 +18,8 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
 import { PaginationDto } from 'src/common/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import type { UserRequest } from 'src/common/interfaces/user-request.interface';
 
 @ApiTags('users')
 @Controller('users')
@@ -28,6 +32,13 @@ export class UsersController {
     @Query() paginationDto: PaginationDto,
   ): Promise<PaginatedResult<User[]>> {
     return this.userService.findAll(paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Get user information' })
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  async getUserInfo(@Req() req: UserRequest) {
+    return this.userService.getUserInfo(req.user);
   }
 
   @ApiOperation({ summary: 'Get one user by id' })
