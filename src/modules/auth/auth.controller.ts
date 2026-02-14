@@ -10,7 +10,6 @@ import { AuthService } from './auth.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import type { Request, Response } from 'express';
 import { LoginDto } from './dto/login.dto';
-import { AuthResult } from 'src/common/interfaces/auth-result.interface';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   ACCESS_TOKEN_MAX_AGE,
@@ -23,29 +22,37 @@ import { JwtCookieRequest } from 'src/common/interfaces/jwt-cookie-request.inter
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  setTokenToCookie(res: Response, name: string, token: string, maxAge: number) {
+    return res.cookie(name, token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'strict',
+      maxAge,
+    });
+  }
+
   @ApiOperation({ summary: 'Registration' })
   @Post('register')
   async register(
     @Body() dto: CreateUserDto,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<AuthResult> {
+  ) {
     const { accessToken, refreshToken } = await this.authService.register(dto);
 
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      maxAge: ACCESS_TOKEN_MAX_AGE,
-    });
+    this.setTokenToCookie(
+      res,
+      'accessToken',
+      accessToken,
+      ACCESS_TOKEN_MAX_AGE,
+    );
+    this.setTokenToCookie(
+      res,
+      'refreshToken',
+      refreshToken,
+      REFRESH_TOKEN_MAX_AGE,
+    );
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      maxAge: REFRESH_TOKEN_MAX_AGE,
-    });
-
-    return { accessToken, refreshToken };
+    return 'ok';
   }
 
   @ApiOperation({ summary: 'Login' })
@@ -53,24 +60,23 @@ export class AuthController {
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<AuthResult> {
+  ) {
     const { accessToken, refreshToken } = await this.authService.login(dto);
 
-    res.cookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      maxAge: ACCESS_TOKEN_MAX_AGE,
-    });
+    this.setTokenToCookie(
+      res,
+      'accessToken',
+      accessToken,
+      ACCESS_TOKEN_MAX_AGE,
+    );
+    this.setTokenToCookie(
+      res,
+      'refreshToken',
+      refreshToken,
+      REFRESH_TOKEN_MAX_AGE,
+    );
 
-    res.cookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      maxAge: REFRESH_TOKEN_MAX_AGE,
-    });
-
-    return { accessToken, refreshToken };
+    return 'ok';
   }
 
   @ApiOperation({ summary: 'Logout' })
@@ -97,12 +103,12 @@ export class AuthController {
 
     const newAccessToken = await this.authService.refreshUserToken(token);
 
-    res.cookie('accessToken', newAccessToken, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      maxAge: ACCESS_TOKEN_MAX_AGE,
-    });
+    this.setTokenToCookie(
+      res,
+      'accessToken',
+      newAccessToken,
+      ACCESS_TOKEN_MAX_AGE,
+    );
 
     return 'ok';
   }

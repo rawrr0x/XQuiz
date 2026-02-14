@@ -24,6 +24,13 @@ export class UserRepository extends BaseRepository<User> {
     return this.repository.save(user);
   }
 
+  async createByAuth0(email: string) {
+    const user = this.repository.create({
+      email: email,
+    });
+    return this.repository.save(user);
+  }
+
   async update(id: number, dto: UpdateUserDto): Promise<User | null> {
     await this.repository.update(id, dto);
     return this.findOneById(id);

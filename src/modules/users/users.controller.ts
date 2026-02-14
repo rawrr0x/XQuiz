@@ -6,20 +6,17 @@ import {
   Param,
   ParseIntPipe,
   Patch,
-  Post,
   Query,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
 import { PaginationDto } from 'src/common/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { UserRequest } from 'src/common/interfaces/user-request.interface';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 
 @ApiTags('users')
 @Controller('users')
@@ -27,6 +24,7 @@ export class UsersController {
   constructor(private readonly userService: UsersService) {}
 
   @ApiOperation({ summary: 'Get all users' })
+  @UseGuards(JwtAuthGuard)
   @Get()
   async getAll(
     @Query() paginationDto: PaginationDto,
@@ -37,11 +35,12 @@ export class UsersController {
   @ApiOperation({ summary: 'Get user information' })
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  async getUserInfo(@Req() req: UserRequest) {
-    return this.userService.getUserInfo(req.user);
+  async getUserInfo(@CurrentUser() user: string) {
+    return this.userService.getUserInfo(user);
   }
 
   @ApiOperation({ summary: 'Get one user by id' })
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getOneById(
     @Param('id', ParseIntPipe) id: number,
@@ -49,15 +48,8 @@ export class UsersController {
     return this.userService.findById(id);
   }
 
-  @ApiOperation({ summary: 'Create user' })
-  @Post()
-  async create(
-    @Body() createUserDto: CreateUserDto,
-  ): Promise<User | undefined> {
-    return this.userService.create(createUserDto);
-  }
-
   @ApiOperation({ summary: 'Update user' })
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -67,6 +59,7 @@ export class UsersController {
   }
 
   @ApiOperation({ summary: 'Delete user' })
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.userService.delete(id);

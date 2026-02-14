@@ -6,9 +6,9 @@ export class User extends BaseEntity {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  @Column({ nullable: true })
   name: string;
 
-  @Column()
-  password: string; //make nullable
+  @Column({ nullable: true })
+  password: string;
 }
