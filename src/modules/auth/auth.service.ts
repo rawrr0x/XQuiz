@@ -25,23 +25,17 @@ export class AuthService {
     return {
       accessToken: await this.jwtService.signAsync(
         { email: email },
-        { expiresIn: '15m' },
+        { expiresIn: '15m', secret: process.env.JWT_ACCESS_SECRET_KEY },
       ),
       refreshToken: await this.jwtService.signAsync(
         { email: email },
-        { expiresIn: '7d' },
+        { expiresIn: '7d', secret: process.env.JWT_REFRESH_SECRET_KEY },
       ),
     };
   }
 
   async register(dto: CreateUserDto): Promise<AuthResult> {
     const { email } = dto;
-    const candidate = await this.userRepository.findOneByEmail(email);
-
-    if (candidate) {
-      throw new HttpException('USER ALREADY EXISTS', HttpStatus.NOT_FOUND);
-    }
-
     await this.userService.create(dto);
 
     return this.generateTokens(email);
@@ -65,7 +59,9 @@ export class AuthService {
   }
 
   async refreshUserToken(token: string) {
-    const payload: JwtPayload = await this.jwtService.verifyAsync(token);
+    const payload: JwtPayload = await this.jwtService.verifyAsync(token, {
+      secret: process.env.JWT_REFRESH_SECRET_KEY,
+    });
     const user = await this.userRepository.findOneByEmail(payload.email);
 
     if (!user) {
@@ -74,7 +70,7 @@ export class AuthService {
 
     return await this.jwtService.signAsync(
       { email: payload.email },
-      { expiresIn: '15m' },
+      { expiresIn: '15m', secret: process.env.JWT_ACCESS_SECRET_KEY },
     );
   }
 }

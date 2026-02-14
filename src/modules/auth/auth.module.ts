@@ -8,14 +8,21 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../users/user.entity';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './stategies/jwt.strategy';
+import { Auth0Strategy } from './stategies/auth0.strategy';
 
 @Module({
   imports: [
-    JwtModule.register({ secret: process.env.JWT_SECRET_KEY }),
+    JwtModule.register({}),
     TypeOrmModule.forFeature([User]),
     PassportModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, UsersService, UserRepository, JwtStrategy],
+  providers: [
+    AuthService,
+    UsersService,
+    UserRepository,
+    JwtStrategy,
+    Auth0Strategy,
+  ],
 })
 export class AuthModule {}
