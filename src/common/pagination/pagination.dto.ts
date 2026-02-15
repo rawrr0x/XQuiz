@@ -1,4 +1,11 @@
+import { IsNumber, IsOptional } from 'class-validator';
+
 export class PaginationDto {
-  limit: number;
-  page: number;
+  @IsOptional()
+  @IsNumber()
+  limit?: number;
+
+  @IsOptional()
+  @IsNumber()
+  page?: number;
 }

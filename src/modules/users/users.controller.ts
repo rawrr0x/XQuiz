@@ -61,7 +61,11 @@ export class UsersController {
   @ApiOperation({ summary: 'Delete user' })
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.userService.delete(id);
+  async delete(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: string,
+  ): Promise<string> {
+    await this.userService.delete(id, user);
+    return 'ok';
   }
 }
