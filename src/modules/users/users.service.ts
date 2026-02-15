@@ -52,10 +52,16 @@ export class UsersService {
   }
 
   async update(id: number, dto: UpdateUserDto): Promise<User | null> {
+    if (dto.password) {
+      dto.password = await bcrypt.hash(dto.password, HASH_SALT);
+      console.log('users.service -> update -> password hash' + dto.password);
+    }
+
     const res = await this.userRepository.update(id, dto);
     if (!res) {
       throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
     }
+
     Logger.log(`UPDATE:/users -> user with ID:${id} have been updated`);
     return res;
   }

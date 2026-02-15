@@ -49,6 +49,8 @@ export class AuthService {
       throw new HttpException('USER DOESN`T EXIST', HttpStatus.NOT_FOUND);
     }
 
+    console.log(String(password));
+    console.log(user.password);
     const hash = await bcrypt.compare(password, user.password);
 
     if (!hash) {
