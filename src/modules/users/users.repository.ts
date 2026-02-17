@@ -4,6 +4,7 @@ import { User } from './user.entity';
 import { Repository } from 'typeorm';
 import { Injectable } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { Role } from 'src/common/enums/role.enum';
 
 @Injectable()
 export class UserRepository extends BaseRepository<User> {
@@ -20,6 +21,7 @@ export class UserRepository extends BaseRepository<User> {
       email: email,
       name: name,
       password: password,
+      role: Role.USER,
     });
     return this.repository.save(user);
   }
@@ -27,6 +29,7 @@ export class UserRepository extends BaseRepository<User> {
   async createByAuth0(email: string) {
     const user = this.repository.create({
       email: email,
+      role: Role.USER,
     });
     return this.repository.save(user);
   }
