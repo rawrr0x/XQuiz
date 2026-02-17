@@ -4,11 +4,10 @@ import { User } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import * as bcrypt from 'bcrypt';
-import { PaginationDto } from 'src/common/pagination/pagination.dto';
-import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
+import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
 import { HASH_SALT } from 'src/common/constants';
 import { CompanyRepository } from '../companies/company.repository';
-import { UserInfoResponce } from 'src/common/interfaces/user-info-responce.interface';
 
 @Injectable()
 export class UsersService {
@@ -30,21 +29,6 @@ export class UsersService {
     }
     Logger.log(`GET:/users/${id} -> user with ID:${id} have been received`);
     return res;
-  }
-
-  async getUserInfo(email: string): Promise<UserInfoResponce> {
-    const user = await this.userRepository.findOneByEmail(email);
-
-    if (!user) {
-      throw new HttpException('USER DOESN`T EXIST', HttpStatus.NOT_FOUND);
-    }
-
-    const companies = await this.companyRepository.findByUser(user.id);
-
-    return {
-      user: user,
-      companies: companies,
-    };
   }
 
   async create(dto: CreateUserDto): Promise<User> {

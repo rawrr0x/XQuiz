@@ -5,33 +5,29 @@ import {
   Req,
   Res,
   UnauthorizedException,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import type { Request, Response } from 'express';
 import { LoginDto } from './dto/login.dto';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   ACCESS_TOKEN_MAX_AGE,
   REFRESH_TOKEN_MAX_AGE,
 } from 'src/common/constants';
 import { JwtCookieRequest } from 'src/common/interfaces/jwt-cookie-request.interface';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { setTokenToCookies } from 'src/common/utils/set-token-to-cookies.util';
 
 @ApiTags('Authorization')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  setTokenToCookie(res: Response, name: string, token: string, maxAge: number) {
-    return res.cookie(name, token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: 'strict',
-      maxAge,
-    });
-  }
-
   @ApiOperation({ summary: 'Registration' })
+  @ApiBody({ type: CreateUserDto })
+  @ApiResponse({ status: 201, description: 'User have been created' })
   @Post('register')
   async register(
     @Body() dto: CreateUserDto,
@@ -39,23 +35,15 @@ export class AuthController {
   ) {
     const { accessToken, refreshToken } = await this.authService.register(dto);
 
-    this.setTokenToCookie(
-      res,
-      'accessToken',
-      accessToken,
-      ACCESS_TOKEN_MAX_AGE,
-    );
-    this.setTokenToCookie(
-      res,
-      'refreshToken',
-      refreshToken,
-      REFRESH_TOKEN_MAX_AGE,
-    );
+    setTokenToCookies(res, 'accessToken', accessToken, ACCESS_TOKEN_MAX_AGE);
+    setTokenToCookies(res, 'refreshToken', refreshToken, REFRESH_TOKEN_MAX_AGE);
 
     return 'ok';
   }
 
   @ApiOperation({ summary: 'Login' })
+  @ApiResponse({ status: 201, description: 'User have been logged in' })
+  @ApiBody({ type: LoginDto })
   @Post('login')
   async login(
     @Body() dto: LoginDto,
@@ -63,23 +51,15 @@ export class AuthController {
   ) {
     const { accessToken, refreshToken } = await this.authService.login(dto);
 
-    this.setTokenToCookie(
-      res,
-      'accessToken',
-      accessToken,
-      ACCESS_TOKEN_MAX_AGE,
-    );
-    this.setTokenToCookie(
-      res,
-      'refreshToken',
-      refreshToken,
-      REFRESH_TOKEN_MAX_AGE,
-    );
+    setTokenToCookies(res, 'accessToken', accessToken, ACCESS_TOKEN_MAX_AGE);
+    setTokenToCookies(res, 'refreshToken', refreshToken, REFRESH_TOKEN_MAX_AGE);
 
     return 'ok';
   }
 
   @ApiOperation({ summary: 'Logout' })
+  @ApiResponse({ status: 200, description: 'User have been logged out' })
+  @UseGuards(JwtAuthGuard)
   @Post('logout')
   async logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie('accessToken');
@@ -89,6 +69,10 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Tokens refresh' })
+  @ApiResponse({
+    status: 201,
+    description: 'User`s refresh jwt token have been refreshed',
+  })
   @Post('refresh')
   async refresh(
     @Req() req: Request,
@@ -103,12 +87,7 @@ export class AuthController {
 
     const newAccessToken = await this.authService.refreshUserToken(token);
 
-    this.setTokenToCookie(
-      res,
-      'accessToken',
-      newAccessToken,
-      ACCESS_TOKEN_MAX_AGE,
-    );
+    setTokenToCookies(res, 'accessToken', newAccessToken, ACCESS_TOKEN_MAX_AGE);
 
     return 'ok';
   }

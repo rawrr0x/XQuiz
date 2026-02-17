@@ -1,8 +1,8 @@
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { BaseEntity } from './base.entity';
-import { PaginationDto } from './pagination/pagination.dto';
-import { PaginatedResult } from './pagination/paginated-result.interface';
-import { Pagination } from './pagination/pagination';
+import { PaginationDto } from './utils/pagination/pagination.dto';
+import { PaginatedResult } from './utils/pagination/paginated-result.interface';
+import { Pagination } from './utils/pagination/pagination.util';
 
 export abstract class BaseRepository<T extends BaseEntity> {
   constructor(protected readonly repository: Repository<T>) {}

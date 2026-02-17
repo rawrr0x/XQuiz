@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { PaginationDto } from 'src/common/pagination/pagination.dto';
+import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { CompaniesService } from './companies.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';

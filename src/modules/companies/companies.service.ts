@@ -1,7 +1,7 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CompanyRepository } from './company.repository';
-import { PaginationDto } from 'src/common/pagination/pagination.dto';
-import { PaginatedResult } from 'src/common/pagination/paginated-result.interface';
+import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
 import { Company } from './company.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UserRepository } from '../users/users.repository';
