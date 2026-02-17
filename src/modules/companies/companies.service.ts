@@ -7,6 +7,7 @@ import { CreateCompanyDto } from './dto/create-company.dto';
 import { UserRepository } from '../users/users.repository';
 import { Role } from 'src/common/enums/role.enum';
 import { DataSource } from 'typeorm';
+import { User } from '../users/user.entity';
 
 @Injectable()
 export class CompaniesService {
@@ -42,23 +43,18 @@ export class CompaniesService {
     return this.companyRepository.findByUser(user.id);
   }
 
-  async create(email: string, dto: CreateCompanyDto) {
+  async create(user: User, dto: CreateCompanyDto) {
     return this.dataSource.transaction(async (manager) => {
-      const user = await this.userRepository.findOneByEmail(email);
-
-      if (!user) {
-        throw new HttpException('USER NOT FOUND', HttpStatus.NOT_FOUND);
-      }
-
-      const company = await this.companyRepository.create(dto);
+      const company = await this.companyRepository.create(dto, user.id);
       company.owner = user;
-      company.ownerId = user.id;
       await manager.save(company);
 
       user.role = Role.OWNER;
       await manager.save(user);
 
-      return company;
+      const { owner, ...createdCompany } = company;
+
+      return createdCompany;
     });
   }
 

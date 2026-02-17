@@ -15,6 +15,7 @@ import { CompaniesService } from './companies.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { User } from '../users/user.entity';
 
 @ApiTags('companies')
 @Controller('companies')
@@ -38,7 +39,7 @@ export class CompaniesController {
   @Post()
   async create(
     @Body() createCompanyDto: CreateCompanyDto,
-    @CurrentUser() user: string,
+    @CurrentUser() user: User,
   ) {
     return this.companiesService.create(user, createCompanyDto);
   }

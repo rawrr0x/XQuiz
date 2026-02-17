@@ -20,8 +20,8 @@ export class CompanyRepository extends BaseRepository<Company> {
     });
   }
 
-  async create(dto: CreateCompanyDto) {
-    const company = this.repository.create(dto);
+  async create(dto: CreateCompanyDto, ownerId: number) {
+    const company = this.repository.create({ ...dto, ownerId: ownerId });
     return this.repository.save(company);
   }
 }
