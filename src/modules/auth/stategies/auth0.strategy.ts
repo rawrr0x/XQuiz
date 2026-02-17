@@ -2,24 +2,27 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { passportJwtSecret } from 'jwks-rsa';
-import * as process from 'node:process';
 import { UserRepository } from 'src/modules/users/users.repository';
 import { Auth0JwtPayload } from 'src/common/interfaces/auth0-jwt-payload.interface';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class Auth0Strategy extends PassportStrategy(Strategy, 'auth0') {
-  constructor(private readonly userRepository: UserRepository) {
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly configService: ConfigService,
+  ) {
     super({
       secretOrKeyProvider: passportJwtSecret({
         cache: true,
         rateLimit: true,
         jwksRequestsPerMinute: 5,
-        jwksUri: `${process.env.AUTH0_ISSUER_URL}.well-known/jwks.json`,
+        jwksUri: `${configService.getOrThrow<string>('AUTH0_ISSUER_URL')}.well-known/jwks.json`,
       }),
 
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
-      audience: process.env.AUTH0_AUDIENCE,
-      issuer: `${process.env.AUTH0_ISSUER_URL}`,
+      audience: configService.getOrThrow<string>('AUTH0_AUDIENCE'),
+      issuer: `${configService.getOrThrow<string>('AUTH0_ISSUER_URL')}`,
       algorithms: ['RS256'],
     });
   }
