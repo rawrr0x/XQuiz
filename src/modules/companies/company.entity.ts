@@ -1,6 +1,14 @@
-import { Column, Entity, ManyToOne } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinTable,
+  ManyToMany,
+  ManyToOne,
+  OneToMany,
+} from 'typeorm';
 import { User } from '../users/user.entity';
 import { BaseEntity } from '../../common/base.entity';
+import { Request } from '../requests/request.entity';
 
 @Entity('companies')
 export class Company extends BaseEntity {
@@ -18,4 +26,14 @@ export class Company extends BaseEntity {
 
   @ManyToOne(() => User, (user) => user.ownCompanies)
   owner: User;
+
+  @ManyToMany(() => User, (user) => user.companies)
+  @JoinTable()
+  members: User[];
+
+  @OneToMany(() => Request, (request) => request.company)
+  requests: Request[];
+
+  @Column()
+  invites: string[];
 }
