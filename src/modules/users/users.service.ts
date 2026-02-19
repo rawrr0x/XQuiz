@@ -7,14 +7,10 @@ import * as bcrypt from 'bcrypt';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
 import { HASH_SALT } from 'src/common/constants';
-import { CompanyRepository } from '../companies/company.repository';
 
 @Injectable()
 export class UsersService {
-  constructor(
-    private readonly userRepository: UserRepository,
-    private readonly companyRepository: CompanyRepository,
-  ) {}
+  constructor(private readonly userRepository: UserRepository) {}
   async findAll(
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<User[]>> {
@@ -29,6 +25,10 @@ export class UsersService {
     }
     Logger.log(`GET:/users/${id} -> user with ID:${id} have been received`);
     return res;
+  }
+
+  async findByEmail(email: string) {
+    return this.userRepository.findOneByEmail(email);
   }
 
   async create(dto: CreateUserDto): Promise<User> {

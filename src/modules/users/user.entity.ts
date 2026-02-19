@@ -3,6 +3,7 @@ import { BaseEntity } from '../../common/base.entity';
 import { Column, Entity, ManyToMany, OneToMany } from 'typeorm';
 import { Company } from '../companies/company.entity';
 import { Request } from '../requests/request.entity';
+import { Invite } from '../invites/invite.entity';
 
 @Entity('users')
 export class User extends BaseEntity {
@@ -28,8 +29,8 @@ export class User extends BaseEntity {
   @OneToMany(() => Request, (request) => request.user)
   requests: Request[];
 
-  @Column()
-  invites: string;
+  @OneToMany(() => Invite, (invite) => invite.user)
+  invites: Invite[];
 
   @Column({ nullable: true })
   password: string;

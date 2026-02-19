@@ -9,6 +9,7 @@ import {
 import { User } from '../users/user.entity';
 import { BaseEntity } from '../../common/base.entity';
 import { Request } from '../requests/request.entity';
+import { Invite } from '../invites/invite.entity';
 
 @Entity('companies')
 export class Company extends BaseEntity {
@@ -34,6 +35,6 @@ export class Company extends BaseEntity {
   @OneToMany(() => Request, (request) => request.company)
   requests: Request[];
 
-  @Column()
-  invites: string[];
+  @OneToMany(() => Invite, (invite) => invite.company)
+  invites: Invite[];
 }

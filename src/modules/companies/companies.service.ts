@@ -4,16 +4,18 @@ import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
 import { Company } from './company.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
-import { UserRepository } from '../users/users.repository';
 import { DataSource } from 'typeorm';
 import { User } from '../users/user.entity';
 import { UpdateCompanyDto } from './dto/update-company.dto';
+import { UsersService } from '../users/users.service';
+import { InviteService } from '../invites/invite.service';
 
 @Injectable()
 export class CompaniesService {
   constructor(
     private readonly companyRepository: CompanyRepository,
-    private readonly userRepository: UserRepository,
+    private readonly usersService: UsersService,
+    private readonly inviteService: InviteService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -38,16 +40,6 @@ export class CompaniesService {
     }
 
     return res;
-  }
-
-  async findByUser(email: string) {
-    const user = await this.userRepository.findOneByEmail(email);
-
-    if (!user) {
-      throw new HttpException('USER NOT FOUND', HttpStatus.NOT_FOUND);
-    }
-
-    return this.companyRepository.findByOwner(user.id);
   }
 
   async create(user: User, dto: CreateCompanyDto) {
