@@ -1,0 +1,12 @@
+import { IsString, Length } from 'class-validator';
+
+export class LoginDto {
+  @IsString()
+  readonly email: string;
+
+  @IsString()
+  @Length(6, 100, {
+    message: 'Password length should be only between 6 and 100 symbols',
+  })
+  readonly password: string;
+}
