@@ -11,6 +11,7 @@ export class User extends BaseEntity {
   @Column({ nullable: true })
   name: string;
 
+<<<<<<< BE-8-company-crud
   @Column({
     type: 'enum',
     enum: Role,
@@ -21,6 +22,8 @@ export class User extends BaseEntity {
   @OneToMany(() => Company, (company) => company.owner)
   ownCompanies: Company[];
 
+=======
+>>>>>>> develop
   @Column({ nullable: true })
   password: string;
 }

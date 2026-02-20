@@ -1,7 +1,10 @@
 import { User } from '../modules/users/user.entity';
 import { DataSource } from 'typeorm';
 import 'dotenv/config';
+<<<<<<< BE-8-company-crud
 import { Company } from '../modules/companies/company.entity';
+=======
+>>>>>>> develop
 
 export const dataSource = new DataSource({
   type: 'postgres',
