@@ -8,6 +8,7 @@ import { UserRepository } from '../users/users.repository';
 import { Role } from 'src/common/enums/role.enum';
 import { DataSource } from 'typeorm';
 import { User } from '../users/user.entity';
+import { UpdateCompanyDto } from './dto/update-company.dto';
 
 @Injectable()
 export class CompaniesService {
@@ -19,15 +20,30 @@ export class CompaniesService {
 
   async findAll(
     paginationDto: PaginationDto,
+    userId: number,
   ): Promise<PaginatedResult<Company[]>> {
-    return await this.companyRepository.findAll(paginationDto);
+    const companies = await this.companyRepository.findAll(paginationDto);
+
+    for (let i = 0; i < companies.data.length; i++) {
+      if (!companies.data[i].visible && companies.data[i].ownerId !== userId) {
+        companies.data.splice(i, 1);
+      }
+    }
+
+    return companies;
   }
 
-  async findOneById(id: number): Promise<Company | null> {
+  async findOneById(id: number, userId: number): Promise<Company | null> {
     const res = await this.companyRepository.findOneById(id);
 
     if (!res) {
       throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
+    }
+
+    if (!res.visible) {
+      if (res.ownerId !== userId) {
+        throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
+      }
     }
 
     return res;
@@ -40,7 +56,7 @@ export class CompaniesService {
       throw new HttpException('USER NOT FOUND', HttpStatus.NOT_FOUND);
     }
 
-    return this.companyRepository.findByUser(user.id);
+    return this.companyRepository.findByOwner(user.id);
   }
 
   async create(user: User, dto: CreateCompanyDto) {
@@ -58,11 +74,34 @@ export class CompaniesService {
     });
   }
 
-  async delete(id: number) {
+  async update(userId: number, dto: UpdateCompanyDto, id: number) {
+    const company = await this.companyRepository.findOneById(id);
+    if (!company) {
+      throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
+    }
+
+    if (userId !== company.ownerId) {
+      throw new HttpException(
+        'ONLY OWNER CAN UPDATE COMPANY',
+        HttpStatus.CONFLICT,
+      );
+    }
+
+    return this.companyRepository.update(id, dto);
+  }
+
+  async delete(id: number, userId: number) {
     const company = await this.companyRepository.findOneById(id);
 
     if (!company) {
       throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
+    }
+
+    if (userId !== company.ownerId) {
+      throw new HttpException(
+        'ONLY OWNER CAN UPDATE COMPANY',
+        HttpStatus.CONFLICT,
+      );
     }
 
     return this.companyRepository.delete(id);

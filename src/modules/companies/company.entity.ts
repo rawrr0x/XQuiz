@@ -11,6 +11,9 @@ export class Company extends BaseEntity {
   description: string;
 
   @Column()
+  visible: boolean;
+
+  @Column()
   ownerId: number;
 
   @ManyToOne(() => User, (user) => user.ownCompanies)

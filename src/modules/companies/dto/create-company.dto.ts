@@ -1,4 +1,4 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsBoolean, IsString, MinLength } from 'class-validator';
 
 export class CreateCompanyDto {
   @IsString()
@@ -7,4 +7,7 @@ export class CreateCompanyDto {
 
   @IsString()
   readonly description: string;
+
+  @IsBoolean()
+  readonly visible: boolean;
 }
