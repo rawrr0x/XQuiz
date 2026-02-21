@@ -7,10 +7,14 @@ import * as bcrypt from 'bcrypt';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
 import { HASH_SALT } from 'src/common/constants';
+import { CompanyRepository } from '../companies/company.repository';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly companyRepository: CompanyRepository,
+  ) {}
   async findAll(
     paginationDto: PaginationDto,
   ): Promise<PaginatedResult<User[]>> {
