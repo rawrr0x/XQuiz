@@ -1,13 +1,4 @@
-import { IsBoolean, IsString, MinLength } from 'class-validator';
+import { CreateCompanyDto } from './create-company.dto';
+import { PartialType } from '@nestjs/swagger';
 
-export class UpdateCompanyDto {
-  @IsString()
-  @MinLength(1, { message: 'Company name length should be more than 1' })
-  readonly name?: string;
-
-  @IsString()
-  readonly description?: string;
-
-  @IsBoolean()
-  readonly visible?: boolean;
-}
+export class UpdateCompanyDto extends PartialType(CreateCompanyDto) {}

@@ -1,5 +1,5 @@
 export enum Role {
-  GUEST = 10,
-  USER = 20,
-  OWNER = 30,
+  GUEST = 0,
+  USER = 50,
+  OWNER = 100,
 }

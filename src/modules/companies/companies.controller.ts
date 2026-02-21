@@ -28,6 +28,7 @@ import { Company } from './company.entity';
 import { UpdateCompanyDto } from './dto/update-company.dto';
 
 @ApiTags('companies')
+@UseGuards(JwtAuthGuard)
 @Controller('companies')
 export class CompaniesController {
   constructor(private readonly companiesService: CompaniesService) {}
@@ -35,7 +36,6 @@ export class CompaniesController {
   @ApiOperation({ summary: 'Get all companies' })
   @ApiQuery({ type: PaginationDto })
   @ApiResponse({ status: 200, type: Company })
-  @UseGuards(JwtAuthGuard)
   @Get()
   async getAll(
     @Query() paginationDto: PaginationDto,
@@ -47,7 +47,6 @@ export class CompaniesController {
   @ApiOperation({ summary: 'Get one company by id' })
   @ApiParam({ name: 'id', description: 'ID of company you want to get' })
   @ApiResponse({ status: 200, type: Company })
-  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getOneById(
     @Param('id', ParseIntPipe) id: number,
@@ -59,7 +58,6 @@ export class CompaniesController {
   @ApiOperation({ summary: 'Create new company' })
   @ApiBody({ description: 'Data for company creating', type: CreateCompanyDto })
   @ApiResponse({ status: 201, description: 'Company have been created' })
-  @UseGuards(JwtAuthGuard)
   @Post()
   async create(
     @Body() createCompanyDto: CreateCompanyDto,
@@ -71,7 +69,6 @@ export class CompaniesController {
   @ApiOperation({ summary: 'Update company' })
   @ApiBody({ description: 'Data for company updating', type: UpdateCompanyDto })
   @ApiResponse({ status: 201, description: 'Company have been updated' })
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -84,7 +81,6 @@ export class CompaniesController {
   @ApiOperation({ summary: 'Delete company' })
   @ApiParam({ name: 'id', description: 'ID of company you want to delete' })
   @ApiResponse({ status: 201, description: 'Company have been deleted' })
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   async delete(
     @Param('id', ParseIntPipe) id: number,

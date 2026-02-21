@@ -5,7 +5,6 @@ import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.in
 import { Company } from './company.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UserRepository } from '../users/users.repository';
-import { Role } from 'src/common/enums/role.enum';
 import { DataSource } from 'typeorm';
 import { User } from '../users/user.entity';
 import { UpdateCompanyDto } from './dto/update-company.dto';
@@ -22,15 +21,7 @@ export class CompaniesService {
     paginationDto: PaginationDto,
     userId: number,
   ): Promise<PaginatedResult<Company[]>> {
-    const companies = await this.companyRepository.findAll(paginationDto);
-
-    for (let i = 0; i < companies.data.length; i++) {
-      if (!companies.data[i].visible && companies.data[i].ownerId !== userId) {
-        companies.data.splice(i, 1);
-      }
-    }
-
-    return companies;
+    return this.companyRepository.findAllFiltered(paginationDto, userId);
   }
 
   async findOneById(id: number, userId: number): Promise<Company | null> {
@@ -64,9 +55,6 @@ export class CompaniesService {
       const company = await this.companyRepository.create(dto, user.id);
       company.owner = user;
       await manager.save(company);
-
-      user.role = Role.OWNER;
-      await manager.save(user);
 
       const { owner, ...createdCompany } = company;
 

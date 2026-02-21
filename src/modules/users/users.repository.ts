@@ -21,10 +21,7 @@ export class UserRepository extends BaseRepository<User> {
       email: email,
       name: name,
       password: password,
-<<<<<<< BE-8-company-crud
       role: Role.USER,
-=======
->>>>>>> develop
     });
     return this.repository.save(user);
   }
@@ -32,10 +29,7 @@ export class UserRepository extends BaseRepository<User> {
   async createByAuth0(email: string) {
     const user = this.repository.create({
       email: email,
-<<<<<<< BE-8-company-crud
       role: Role.USER,
-=======
->>>>>>> develop
     });
     return this.repository.save(user);
   }
