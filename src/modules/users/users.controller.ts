@@ -6,11 +6,13 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import {
+  ApiBody,
   ApiOperation,
   ApiParam,
   ApiQuery,
@@ -23,6 +25,10 @@ import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { Invite } from '../invites/invite.entity';
+import { CompanyMember } from '../company-members/company-member.entity';
+import { Company } from '../companies/company.entity';
+import { CreateRequestDto } from '../requests/dto/create-request.dto';
 
 @ApiTags('users')
 @Controller('users')
@@ -30,7 +36,10 @@ export class UsersController {
   constructor(private readonly userService: UsersService) {}
 
   @ApiOperation({ summary: 'Get all users' })
-  @ApiQuery({ type: PaginationDto })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
   @ApiResponse({ status: 200, type: [User] })
   @UseGuards(JwtAuthGuard)
   @Get()
@@ -48,6 +57,123 @@ export class UsersController {
     return user;
   }
 
+  @ApiOperation({ summary: 'Get user invites from companies' })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
+  @ApiResponse({ status: 200, type: Invite, description: 'User invites' })
+  @UseGuards(JwtAuthGuard)
+  @Get('invites')
+  async getUserInvites(
+    @Query() paginationDto: PaginationDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.userService.findUserInvites(user.id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Accept invite from company' })
+  @ApiParam({ name: 'id', description: 'ID of invite' })
+  @ApiResponse({
+    status: 200,
+    type: CompanyMember,
+    description: 'Invite have been accepted',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Post('invites/accept/:id')
+  async acceptInvite(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
+  ) {
+    return this.userService.acceptInvite(user.id, id);
+  }
+
+  @ApiOperation({ summary: 'Decline invite from company' })
+  @ApiParam({ name: 'id', description: 'ID of invite' })
+  @ApiResponse({ status: 200, description: 'Invite have been declined' })
+  @UseGuards(JwtAuthGuard)
+  @Post('invites/decline/:id')
+  async decline(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
+  ) {
+    await this.userService.declineInvite(user.id, id);
+    return 'ok';
+  }
+
+  @ApiOperation({ summary: 'Get user invites from companies' })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
+  @ApiResponse({ status: 200, type: Invite, description: 'User invites' })
+  @UseGuards(JwtAuthGuard)
+  @Get('requests')
+  async getAllRequests(
+    @Query() paginationDto: PaginationDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.userService.findUserRequests(user.id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Get user companies' })
+  @ApiResponse({ status: 200, type: Company })
+  @UseGuards(JwtAuthGuard)
+  @Get('companies')
+  async getUser(
+    @CurrentUser() user: User,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.userService.findMemberships(user.id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Get user own companies' })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
+  @ApiResponse({
+    status: 200,
+    type: Company,
+    description: 'All user own companies',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Get('companies/own')
+  async getAllOwnCompanies(
+    @Query() paginationDto: PaginationDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.userService.findOwnCompanies(user.id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Create request to join to company' })
+  @ApiParam({ name: 'id', description: 'ID of company you want to join' })
+  @ApiBody({ type: CreateRequestDto, description: 'Data for creating request' })
+  @UseGuards(JwtAuthGuard)
+  @Post('companies/join/:id')
+  async createRequest(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() createRequestDto: CreateRequestDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.userService.createRequest(user.id, createRequestDto, id);
+  }
+
+  @ApiOperation({ summary: 'Leave company' })
+  @ApiResponse({
+    status: 200,
+    description: 'User have been deleted from company',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Post('companies/leave/:id')
+  async leftFromCompany(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
+  ) {
+    await this.userService.leaveCompany(user.id, id);
+    return 'ok';
+  }
+
   @ApiOperation({ summary: 'Get one user by id' })
   @ApiParam({ name: 'id', description: 'ID of user you want to get' })
   @ApiResponse({ status: 200, type: User })
@@ -61,6 +187,7 @@ export class UsersController {
 
   @ApiOperation({ summary: 'Update user' })
   @ApiResponse({ status: 200, type: User, description: 'Updated user' })
+  @ApiBody({ type: UpdateUserDto, description: 'Data for updating user' })
   @UseGuards(JwtAuthGuard)
   @Patch()
   async update(

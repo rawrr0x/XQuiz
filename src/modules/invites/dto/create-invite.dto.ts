@@ -4,9 +4,6 @@ export class CreateInviteDto {
   @IsString()
   description: string;
 
-  @IsString()
-  email: string;
-
   @IsNumber()
-  companyId: number;
+  userId: number;
 }

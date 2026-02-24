@@ -1,4 +1,11 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  forwardRef,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CompanyRepository } from './company.repository';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
@@ -7,15 +14,26 @@ import { CreateCompanyDto } from './dto/create-company.dto';
 import { DataSource } from 'typeorm';
 import { User } from '../users/user.entity';
 import { UpdateCompanyDto } from './dto/update-company.dto';
-import { UsersService } from '../users/users.service';
 import { InviteService } from '../invites/invite.service';
+import { CreateInviteDto } from '../invites/dto/create-invite.dto';
+import { CompanyMembersService } from '../company-members/company-members.service';
+import { RequestService } from '../requests/request.service';
+import { Status } from 'src/common/enums/status.enum';
+import { UsersService } from '../users/users.service';
+import { MemberReturn } from 'src/common/interfaces/member-return.interface';
+import { Pagination } from 'src/common/utils/pagination/pagination.util';
 
 @Injectable()
 export class CompaniesService {
   constructor(
     private readonly companyRepository: CompanyRepository,
-    private readonly usersService: UsersService,
+    @Inject(forwardRef(() => InviteService))
     private readonly inviteService: InviteService,
+    @Inject(forwardRef(() => RequestService))
+    private readonly requestService: RequestService,
+    @Inject(forwardRef(() => UsersService))
+    private readonly usersService: UsersService,
+    private readonly companyMembersService: CompanyMembersService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -34,54 +52,131 @@ export class CompaniesService {
     }
 
     if (!res.visible) {
-      if (res.ownerId !== userId) {
-        throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
+      const companyMember = await this.companyMembersService.findCompanyMember(
+        id,
+        userId,
+      );
+
+      if (!companyMember) {
+        if (userId !== res.ownerId)
+          throw new HttpException('NOT FOUND BY OWNER', HttpStatus.NOT_FOUND);
       }
     }
 
     return res;
   }
 
-  async create(user: User, dto: CreateCompanyDto) {
-    return this.dataSource.transaction(async (manager) => {
-      const company = await this.companyRepository.create(dto, user.id);
-      company.owner = user;
-      await manager.save(company);
+  async findMembers(id: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<MemberReturn>(paginationDto);
 
-      const { owner, ...createdCompany } = company;
+    const companyMembers = await this.companyRepository.findMembers(id);
+    const users = await Promise.all(
+      companyMembers.map((member) =>
+        this.companyMembersService.findUserByMember(member.id),
+      ),
+    );
 
-      return createdCompany;
+    return pagination.result(users.length, users);
+  }
+
+  async findRequests(id: number, paginationDto: PaginationDto) {
+    return this.requestService.findCompanyRequests(id, paginationDto);
+  }
+
+  async findInvites(id: number, paginationDto: PaginationDto) {
+    return this.inviteService.findCompanyInvites(id, paginationDto);
+  }
+
+  async inviteUser(dto: CreateInviteDto, companyId: number, ownerId: number) {
+    return this.inviteService.create(dto, companyId, ownerId);
+  }
+
+  async cancelInvite(inviteId: number) {
+    const invite = await this.inviteService.findOneById(inviteId);
+
+    if (!invite) {
+      throw new NotFoundException();
+    }
+
+    return this.inviteService.delete(inviteId);
+  }
+
+  async deleteMember(companyId: number, userId: number) {
+    const company = await this.companyRepository.findOneById(companyId);
+
+    if (!company) {
+      throw new NotFoundException();
+    }
+
+    const user = await this.usersService.findById(userId);
+
+    if (!user) {
+      throw new NotFoundException();
+    }
+
+    const companyMember = await this.companyMembersService.findCompanyMember(
+      companyId,
+      userId,
+    );
+
+    if (!companyMember) {
+      throw new NotFoundException();
+    }
+
+    return this.companyMembersService.delete(companyMember.id);
+  }
+
+  async acceptRequest(requestId: number, id: number) {
+    const request = await this.requestService.findOneById(requestId);
+
+    if (!request || request.status !== Status.PENDING) {
+      throw new NotFoundException();
+    }
+
+    const { userId, companyId } = request;
+
+    if (companyId !== id) {
+      throw new NotFoundException();
+    }
+
+    return this.dataSource.transaction(async () => {
+      const companyMember = await this.companyMembersService.create(userId, id);
+
+      //request.status = Status.ACCEPTED;
+      await this.requestService.delete(request.id);
+
+      return companyMember;
     });
   }
 
-  async update(userId: number, dto: UpdateCompanyDto, id: number) {
+  async declineRequest(requestId: number) {
+    const request = await this.requestService.findOneById(requestId);
+
+    if (!request || request.status !== Status.PENDING) {
+      throw new NotFoundException();
+    }
+
+    return this.requestService.delete(request.id);
+  }
+
+  async create(user: User, dto: CreateCompanyDto) {
+    return this.companyRepository.create(dto, user.id);
+  }
+
+  async update(dto: UpdateCompanyDto, id: number) {
     const company = await this.companyRepository.findOneById(id);
     if (!company) {
       throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
-    }
-
-    if (userId !== company.ownerId) {
-      throw new HttpException(
-        'ONLY OWNER CAN UPDATE COMPANY',
-        HttpStatus.CONFLICT,
-      );
     }
 
     return this.companyRepository.update(id, dto);
   }
 
-  async delete(id: number, userId: number) {
+  async delete(id: number) {
     const company = await this.companyRepository.findOneById(id);
 
     if (!company) {
       throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
-    }
-
-    if (userId !== company.ownerId) {
-      throw new HttpException(
-        'ONLY OWNER CAN UPDATE COMPANY',
-        HttpStatus.CONFLICT,
-      );
     }
 
     return this.companyRepository.delete(id);

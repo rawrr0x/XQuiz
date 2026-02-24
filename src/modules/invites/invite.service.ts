@@ -1,45 +1,71 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  forwardRef,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InviteRepository } from './invite.repository';
 import { CreateInviteDto } from './dto/create-invite.dto';
-import { CompaniesService } from '../companies/companies.service';
-import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
+import { CompaniesService } from '../companies/companies.service';
+import { CompanyMembersService } from '../company-members/company-members.service';
+import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 
 @Injectable()
 export class InviteService {
   constructor(
     private readonly inviteRepository: InviteRepository,
+    @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
+    @Inject(forwardRef(() => CompaniesService))
     private readonly companiesService: CompaniesService,
+    private readonly companyMembersService: CompanyMembersService,
   ) {}
 
-  async create(dto: CreateInviteDto, ownerId: number) {
-    const user = await this.usersService.findByEmail(dto.email);
-    const company = await this.companiesService.findOneById(dto.companyId);
+  async findOneById(id: number) {
+    return this.inviteRepository.findOneById(id);
+  }
 
-    if (!user) {
-      throw new HttpException('USER NOT FOUND', HttpStatus.NOT_FOUND);
+  async findUserInvites(userId: number, paginationDto: PaginationDto) {
+    return this.inviteRepository.findUserInvites(userId, paginationDto);
+  }
+
+  async findCompanyInvites(companyId: number, paginationDto: PaginationDto) {
+    return this.inviteRepository.findCompanyInvites(companyId, paginationDto);
+  }
+
+  async create(dto: CreateInviteDto, companyId: number, ownerId: number) {
+    const { userId } = dto;
+    const user = await this.usersService.findById(userId);
+    const company = await this.companiesService.findOneById(companyId, ownerId);
+
+    if (!user || !company) {
+      throw new UnauthorizedException();
     }
 
-    if (!company || company.owner.id !== ownerId) {
-      throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
-    }
+    const existingMember = await this.companyMembersService.findCompanyMember(
+      companyId,
+      userId,
+    );
 
-    // add user company membering check
+    if (existingMember) {
+      throw new ConflictException();
+    }
 
     const existingInvite = await this.inviteRepository.findExistingInvite(
       user.id,
-      dto.companyId,
+      company.id,
     );
 
-    if (existingInvite && existingInvite.status === Status.PENDING) {
-      throw new HttpException('USER ALREADY INVITED', HttpStatus.CONFLICT);
+    if (existingInvite) {
+      throw new ConflictException();
     }
 
-    return this.inviteRepository.create(
-      dto.description,
-      dto.companyId,
-      user.id,
-    );
+    return this.inviteRepository.create(dto, companyId);
+  }
+
+  async delete(id: number) {
+    return this.inviteRepository.delete(id);
   }
 }

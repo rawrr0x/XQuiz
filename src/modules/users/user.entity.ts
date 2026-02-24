@@ -1,9 +1,10 @@
 import { Role } from '../../common/enums/role.enum';
 import { BaseEntity } from '../../common/base.entity';
-import { Column, Entity, ManyToMany, OneToMany } from 'typeorm';
+import { Column, Entity, OneToMany } from 'typeorm';
 import { Company } from '../companies/company.entity';
-import { Request } from '../requests/request.entity';
+import { CompanyMember } from '../company-members/company-member.entity';
 import { Invite } from '../invites/invite.entity';
+import { Request } from '../requests/request.entity';
 
 @Entity('users')
 export class User extends BaseEntity {
@@ -23,14 +24,14 @@ export class User extends BaseEntity {
   @OneToMany(() => Company, (company) => company.owner)
   ownCompanies: Company[];
 
-  @ManyToMany(() => Company, (company) => company.members)
-  companies: Company[];
-
-  @OneToMany(() => Request, (request) => request.user)
-  requests: Request[];
+  @OneToMany(() => CompanyMember, (companyMember) => companyMember.user)
+  companyMembers: CompanyMember[];
 
   @OneToMany(() => Invite, (invite) => invite.user)
   invites: Invite[];
+
+  @OneToMany(() => Request, (request) => request.user)
+  requests: Request[];
 
   @Column({ nullable: true })
   password: string;

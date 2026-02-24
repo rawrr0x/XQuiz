@@ -6,11 +6,17 @@ import { User } from './user.entity';
 import { UserRepository } from './users.repository';
 import { Company } from '../companies/company.entity';
 import { CompaniesModule } from '../companies/companies.module';
+import { InviteModule } from '../invites/invite.module';
+import { CompanyMembersModule } from '../company-members/company-members.module';
+import { RequestModule } from '../requests/request.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, Company]),
     forwardRef(() => CompaniesModule),
+    forwardRef(() => InviteModule),
+    forwardRef(() => RequestModule),
+    CompanyMembersModule,
   ],
   controllers: [UsersController],
   providers: [UserRepository, UsersService],
