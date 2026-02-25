@@ -20,6 +20,7 @@ import { CompanyMembersService } from '../company-members/company-members.servic
 import { RequestService } from '../requests/request.service';
 import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
+import { CompanyRole } from 'src/common/enums/company-role.enum';
 
 @Injectable()
 export class CompaniesService {
@@ -77,6 +78,16 @@ export class CompaniesService {
     return this.companyMembersService.findCompanyMembers(id, paginationDto);
   }
 
+  async findAdmins(id: number, paginationDto: PaginationDto) {
+    const company = await this.companyRepository.findOneById(id);
+
+    if (!company) {
+      throw new NotFoundException();
+    }
+
+    return this.companyMembersService.findCompanyAdmins(id, paginationDto);
+  }
+
   async findRequests(id: number, paginationDto: PaginationDto) {
     return this.requestService.findCompanyRequests(id, paginationDto);
   }
@@ -97,6 +108,32 @@ export class CompaniesService {
     }
 
     return this.inviteService.delete(inviteId);
+  }
+
+  async setAdminRole(companyId: number, userId: number) {
+    const member = await this.companyMembersService.findCompanyMember(
+      companyId,
+      userId,
+    );
+
+    if (!member) {
+      throw new NotFoundException();
+    }
+
+    return this.companyMembersService.setMemberRole(member, CompanyRole.ADMIN);
+  }
+
+  async removeAdminRole(companyId: number, userId: number) {
+    const member = await this.companyMembersService.findCompanyMember(
+      companyId,
+      userId,
+    );
+
+    if (!member) {
+      throw new NotFoundException();
+    }
+
+    return this.companyMembersService.setMemberRole(member, CompanyRole.MEMBER);
   }
 
   async deleteMember(companyId: number, userId: number) {
@@ -140,7 +177,6 @@ export class CompaniesService {
     return this.dataSource.transaction(async () => {
       const companyMember = await this.companyMembersService.create(userId, id);
 
-      //request.status = Status.ACCEPTED;
       await this.requestService.delete(request.id);
 
       return companyMember;
