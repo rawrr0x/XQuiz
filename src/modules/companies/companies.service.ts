@@ -20,8 +20,6 @@ import { CompanyMembersService } from '../company-members/company-members.servic
 import { RequestService } from '../requests/request.service';
 import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
-import { MemberReturn } from 'src/common/interfaces/member-return.interface';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
 
 @Injectable()
 export class CompaniesService {
@@ -58,25 +56,25 @@ export class CompaniesService {
       );
 
       if (!companyMember) {
-        if (userId !== res.ownerId)
-          throw new HttpException('NOT FOUND BY OWNER', HttpStatus.NOT_FOUND);
+        if (userId !== res.ownerId) throw new NotFoundException();
       }
     }
 
     return res;
   }
 
+  async findUserCompanies(userId: number, paginationDto: PaginationDto) {
+    return this.companyRepository.findUserCompanies(userId, paginationDto);
+  }
+
   async findMembers(id: number, paginationDto: PaginationDto) {
-    const pagination = new Pagination<MemberReturn>(paginationDto);
+    const company = await this.companyRepository.findOneById(id);
 
-    const companyMembers = await this.companyRepository.findMembers(id);
-    const users = await Promise.all(
-      companyMembers.map((member) =>
-        this.companyMembersService.findUserByMember(member.id),
-      ),
-    );
+    if (!company) {
+      throw new NotFoundException();
+    }
 
-    return pagination.result(users.length, users);
+    return this.companyMembersService.findCompanyMembers(id, paginationDto);
   }
 
   async findRequests(id: number, paginationDto: PaginationDto) {

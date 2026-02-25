@@ -28,17 +28,16 @@ export class CompanyRepository extends BaseRepository<Company> {
     return pagination.result(total, data);
   }
 
-  async findMembers(id: number) {
-    const company = await this.repository.findOne({
-      where: { id },
-      relations: ['companyMembers'],
+  async findUserCompanies(userId: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<Company>(paginationDto);
+
+    const [data, total] = await this.repository.findAndCount({
+      where: { ownerId: userId },
+      take: Number(pagination.limit),
+      skip: Number(pagination.offset()),
     });
 
-    if (!company) {
-      throw new NotFoundException();
-    }
-
-    return company.companyMembers;
+    return pagination.result(total, data);
   }
 
   async create(dto: CreateCompanyDto, ownerId: number): Promise<Company> {

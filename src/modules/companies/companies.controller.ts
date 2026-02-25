@@ -90,6 +90,7 @@ export class CompaniesController {
     status: 200,
     description: 'User have been deleted from company',
   })
+  @UseGuards(OwnerGuard)
   @Post(':id/members/delete/:userId')
   async deleteMember(
     @Param('id', ParseIntPipe) id: number,

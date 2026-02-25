@@ -66,38 +66,24 @@ export class UsersService {
     return this.requestService.findUserRequests(id, paginationDto);
   }
 
-  // delete
-  // async findUserMemberships(id: number, paginationDto: PaginationDto) {
-  //   return this.companyMembersService.findMembersByUser(id, paginationDto);
-  // }
-  // delete
-
   async findMemberships(id: number, paginationDto: PaginationDto) {
-    const pagination = new Pagination<Company | null>(paginationDto);
-    const memberships = await this.userRepository.findPaginatedMemberships(
-      id,
-      pagination.limit,
-      pagination.offset(),
-    );
+    const user = await this.userRepository.findOneById(id);
 
-    const companies = await Promise.all(
-      memberships.data.map((member) =>
-        this.companiesService.findOneById(member.companyId, id),
-      ),
-    );
+    if (!user) {
+      throw new NotFoundException();
+    }
 
-    return pagination.result(memberships.total, companies);
+    return this.companyMembersService.findUserMemberships(id, paginationDto);
   }
 
   async findOwnCompanies(id: number, paginationDto: PaginationDto) {
-    const pagination = new Pagination<Company>(paginationDto);
-    const companies = await this.userRepository.findOwnCompanies(
-      id,
-      pagination.limit,
-      pagination.offset(),
-    );
+    const user = await this.userRepository.findOneById(id);
 
-    return pagination.result(companies.total, companies.data);
+    if (!user) {
+      throw new NotFoundException();
+    }
+
+    return this.companiesService.findUserCompanies(id, paginationDto);
   }
 
   async createRequest(

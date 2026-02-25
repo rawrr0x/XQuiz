@@ -7,6 +7,7 @@ import {
 import { CompanyMemberRepository } from './company-member.repository';
 import { CompaniesService } from '../companies/companies.service';
 import { MemberReturn } from 'src/common/interfaces/member-return.interface';
+import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 
 @Injectable()
 export class CompanyMembersService {
@@ -25,6 +26,20 @@ export class CompanyMembersService {
       name,
       id,
     };
+  }
+
+  async findCompanyMembers(companyId: number, paginationDto: PaginationDto) {
+    return this.companyMemberRepository.findCompanyMembers(
+      companyId,
+      paginationDto,
+    );
+  }
+
+  async findUserMemberships(userId: number, paginationDto: PaginationDto) {
+    return this.companyMemberRepository.findUserMemberships(
+      userId,
+      paginationDto,
+    );
   }
 
   async findCompanyMember(companyId: number, userId: number) {
