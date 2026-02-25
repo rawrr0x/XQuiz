@@ -9,12 +9,15 @@ import { CompaniesService } from '../companies.service';
 import { Request } from 'express';
 import { UsersService } from 'src/modules/users/users.service';
 import { User } from 'src/modules/users/user.entity';
+import { CompanyMembersService } from 'src/modules/company-members/company-members.service';
+import { CompanyRole } from 'src/common/enums/company-role.enum';
 
 @Injectable()
 export class OwnerGuard implements CanActivate {
   constructor(
     private readonly companiesService: CompaniesService,
     private readonly usersService: UsersService,
+    private readonly companyMembersService: CompanyMembersService,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -38,7 +41,14 @@ export class OwnerGuard implements CanActivate {
     }
 
     if (company.ownerId !== existingUser.id) {
-      throw new NotFoundException();
+      const member = await this.companyMembersService.findCompanyMember(
+        company.id,
+        user.id,
+      );
+
+      if (!member || member.companyRole !== CompanyRole.ADMIN) {
+        throw new NotFoundException();
+      }
     }
 
     return true;

@@ -6,8 +6,9 @@ import {
 } from '@nestjs/common';
 import { CompanyMemberRepository } from './company-member.repository';
 import { CompaniesService } from '../companies/companies.service';
-import { MemberReturn } from 'src/common/interfaces/member-return.interface';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { CompanyMember } from './company-member.entity';
+import { CompanyRole } from 'src/common/enums/company-role.enum';
 
 @Injectable()
 export class CompanyMembersService {
@@ -16,17 +17,6 @@ export class CompanyMembersService {
     @Inject(forwardRef(() => CompaniesService))
     private readonly companiesService: CompaniesService,
   ) {}
-
-  async findUserByMember(memberId: number): Promise<MemberReturn> {
-    const { email, name, id } =
-      await this.companyMemberRepository.findUserByMember(memberId);
-
-    return {
-      email,
-      name,
-      id,
-    };
-  }
 
   async findCompanyMembers(companyId: number, paginationDto: PaginationDto) {
     return this.companyMemberRepository.findCompanyMembers(
@@ -42,8 +32,19 @@ export class CompanyMembersService {
     );
   }
 
+  async findCompanyAdmins(companyId: number, paginationDto: PaginationDto) {
+    return this.companyMemberRepository.findCompanyAdmins(
+      companyId,
+      paginationDto,
+    );
+  }
+
   async findCompanyMember(companyId: number, userId: number) {
     return this.companyMemberRepository.findCompanyMember(companyId, userId);
+  }
+
+  async setMemberRole(member: CompanyMember, role: CompanyRole) {
+    return this.companyMemberRepository.setMemberRole(member, role);
   }
 
   async create(userId: number, companyId: number) {
