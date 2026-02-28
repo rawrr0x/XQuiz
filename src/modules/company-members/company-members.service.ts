@@ -51,7 +51,7 @@ export class CompanyMembersService {
     const existingMember = await this.findCompanyMember(companyId, userId);
 
     if (existingMember) {
-      throw new ConflictException();
+      throw new ConflictException('Member already exists');
     }
 
     return this.companyMemberRepository.create(userId, companyId);

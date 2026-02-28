@@ -94,7 +94,7 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
 
   async setMemberRole(member: CompanyMember, role: CompanyRole) {
     if (member.companyRole === role) {
-      throw new NotFoundException();
+      throw new NotFoundException('Member already have this role');
     }
 
     member.companyRole = role;
