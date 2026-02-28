@@ -49,7 +49,7 @@ export class RequestService {
     );
 
     if (existingMember) {
-      throw new ConflictException();
+      throw new ConflictException('User already joined company');
     }
 
     const existingRequest = await this.requestRepository.findExistingRequest(
@@ -58,7 +58,7 @@ export class RequestService {
     );
 
     if (existingRequest) {
-      throw new ConflictException();
+      throw new ConflictException('Invite already exists');
     }
 
     return this.requestRepository.create(dto, userId, companyId);
