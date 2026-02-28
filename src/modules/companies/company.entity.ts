@@ -1,6 +1,9 @@
-import { Column, Entity, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { User } from '../users/user.entity';
 import { BaseEntity } from '../../common/base.entity';
+import { CompanyMember } from '../company-members/company-member.entity';
+import { Invite } from '../invites/invite.entity';
+import { Request } from '../requests/request.entity';
 
 @Entity('companies')
 export class Company extends BaseEntity {
@@ -17,5 +20,15 @@ export class Company extends BaseEntity {
   ownerId: number;
 
   @ManyToOne(() => User, (user) => user.ownCompanies)
+  @JoinColumn({ name: 'ownerId' })
   owner: User;
+
+  @OneToMany(() => CompanyMember, (companyMember) => companyMember.company)
+  companyMembers: CompanyMember[];
+
+  @OneToMany(() => Invite, (invite) => invite.company)
+  invites: Invite[];
+
+  @OneToMany(() => Request, (request) => request.company)
+  requests: Request[];
 }

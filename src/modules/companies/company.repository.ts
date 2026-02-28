@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { BaseRepository } from 'src/common/base.repository';
 import { Company } from './company.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -28,11 +28,16 @@ export class CompanyRepository extends BaseRepository<Company> {
     return pagination.result(total, data);
   }
 
-  async findByOwner(id: number) {
-    return this.repository.find({
-      where: { ownerId: id },
-      relations: ['owner'],
+  async findUserCompanies(userId: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<Company>(paginationDto);
+
+    const [data, total] = await this.repository.findAndCount({
+      where: { ownerId: userId },
+      take: Number(pagination.limit),
+      skip: Number(pagination.offset()),
     });
+
+    return pagination.result(total, data);
   }
 
   async create(dto: CreateCompanyDto, ownerId: number): Promise<Company> {

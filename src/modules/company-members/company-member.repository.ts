@@ -1,0 +1,87 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { BaseRepository } from 'src/common/base.repository';
+import { CompanyMember } from './company-member.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { Pagination } from 'src/common/utils/pagination/pagination.util';
+import { MemberReturn } from 'src/common/interfaces/member-return.interface';
+import { Company } from '../companies/company.entity';
+
+@Injectable()
+export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
+  constructor(
+    @InjectRepository(CompanyMember)
+    companyMemberRepository: Repository<CompanyMember>,
+  ) {
+    super(companyMemberRepository);
+  }
+
+  async findUserByMember(memberId: number) {
+    const member = await this.repository.findOne({
+      where: { id: memberId },
+      relations: ['user'],
+    });
+
+    if (!member) {
+      throw new NotFoundException();
+    }
+
+    return member.user;
+  }
+
+  async findUserMemberships(userId: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<Company>(paginationDto);
+
+    const [data, total] = await this.repository.findAndCount({
+      where: { userId },
+      relations: ['company'],
+      take: Number(pagination.limit),
+      skip: Number(pagination.offset()),
+    });
+
+    const correctData = data.map((member) => member.company);
+
+    return pagination.result(total, correctData);
+  }
+
+  async findCompanyMembers(companyId: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<MemberReturn>(paginationDto);
+
+    const [data, total] = await this.repository.findAndCount({
+      where: { companyId },
+      relations: ['user'],
+      take: Number(pagination.limit),
+      skip: Number(pagination.offset()),
+    });
+
+    const correctData = data.map(
+      (member) =>
+        ({
+          email: member.user.email,
+          name: member.user.name,
+          id: member.user.id,
+        }) as MemberReturn,
+    );
+
+    return pagination.result(total, correctData);
+  }
+
+  async findCompanyMember(
+    companyId: number,
+    userId: number,
+  ): Promise<CompanyMember | null> {
+    const member = await this.repository.findOne({
+      where: {
+        companyId,
+        userId,
+      },
+    });
+    return member;
+  }
+
+  async create(userId: number, companyId: number) {
+    const member = this.repository.create({ userId, companyId });
+    return this.repository.save(member);
+  }
+}
