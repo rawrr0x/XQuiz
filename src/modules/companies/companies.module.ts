@@ -20,7 +20,7 @@ import { QuizzesModule } from '../quizzes/quizzes.module';
     forwardRef(() => InviteModule),
     forwardRef(() => RequestModule),
     CompanyMembersModule,
-    QuizzesModule,
+    forwardRef(() => QuizzesModule),
   ],
   controllers: [CompaniesController],
   providers: [CompanyRepository, CompaniesService],

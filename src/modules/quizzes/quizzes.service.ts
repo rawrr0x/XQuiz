@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateQuizRequestDto } from './dto/create-quiz-request.dto';
 import { QuizRepository } from './quiz.repository';
@@ -6,6 +10,7 @@ import { QuestionsService } from './questions/questions.service';
 import { AnswersService } from './answers/answers.service';
 import { Quiz } from './quiz.entity';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { UpdateQuizRequestDto } from './dto/update-quiz-request.dto';
 
 @Injectable()
 export class QuizzesService {
@@ -50,5 +55,25 @@ export class QuizzesService {
         relations: ['questions', 'questions.answers'],
       });
     });
+  }
+
+  async update(id: number, dto: UpdateQuizRequestDto) {
+    const quiz = await this.quizRepository.findOneById(id);
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    return this.quizRepository.update(id, dto);
+  }
+
+  async delete(id: number) {
+    const quiz = await this.quizRepository.findOneById(id);
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    return this.quizRepository.delete(id);
   }
 }
