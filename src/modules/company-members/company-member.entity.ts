@@ -1,8 +1,9 @@
 import { BaseEntity } from '../../common/base.entity';
-import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { User } from '../users/user.entity';
 import { Company } from '../companies/company.entity';
 import { CompanyRole } from '../../common/enums/company-role.enum';
+import { QuizAttempt } from '../quizzes/quiz-attempts/quiz-attempt.entity';
 
 @Entity()
 export class CompanyMember extends BaseEntity {
@@ -26,4 +27,7 @@ export class CompanyMember extends BaseEntity {
     default: CompanyRole.MEMBER,
   })
   companyRole: CompanyRole;
+
+  @OneToMany(() => QuizAttempt, (attempts) => attempts.member)
+  attempts: QuizAttempt[];
 }
