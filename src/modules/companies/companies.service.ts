@@ -21,6 +21,8 @@ import { RequestService } from '../requests/request.service';
 import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
 import { CompanyRole } from 'src/common/enums/company-role.enum';
+import { QuizzesService } from '../quizzes/quizzes.service';
+import { CreateQuizRequestDto } from '../quizzes/dto/create-quiz-request.dto';
 
 @Injectable()
 export class CompaniesService {
@@ -33,6 +35,7 @@ export class CompaniesService {
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
     private readonly companyMembersService: CompanyMembersService,
+    private readonly quizzesService: QuizzesService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -63,6 +66,20 @@ export class CompaniesService {
     }
 
     return res;
+  }
+
+  async findQuizzes(id: number, paginationDto: PaginationDto) {
+    const company = await this.companyRepository.findOneById(id);
+
+    if (!company) {
+      throw new NotFoundException();
+    }
+
+    return this.quizzesService.findCompanyQuizzes(id, paginationDto);
+  }
+
+  async createQuiz(id: number, dto: CreateQuizRequestDto) {
+    return this.quizzesService.create(id, dto);
   }
 
   async findUserCompanies(userId: number, paginationDto: PaginationDto) {

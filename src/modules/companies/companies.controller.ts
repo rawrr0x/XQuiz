@@ -29,6 +29,8 @@ import { UpdateCompanyDto } from './dto/update-company.dto';
 import { CreateInviteDto } from '../invites/dto/create-invite.dto';
 import { OwnerGuard } from './guards/owner.guard';
 import { Invite } from '../invites/invite.entity';
+import { Quiz } from '../quizzes/quiz.entity';
+import { CreateQuizRequestDto } from '../quizzes/dto/create-quiz-request.dto';
 
 @ApiTags('companies')
 @UseGuards(JwtAuthGuard)
@@ -67,6 +69,32 @@ export class CompaniesController {
     @CurrentUser() user: User,
   ) {
     return this.companiesService.create(user, createCompanyDto);
+  }
+
+  @ApiOperation({ summary: 'Get quizzes of company' })
+  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiResponse({ status: 200, type: Quiz })
+  @Get(':id/quizzes')
+  async getCompanyQuizzes(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.companiesService.findQuizzes(id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Create quiz' })
+  @ApiBody({
+    description: 'Data for creating quiz',
+    type: CreateQuizRequestDto,
+  })
+  @ApiResponse({ status: 201, description: 'Quiz have been created' })
+  @UseGuards(OwnerGuard)
+  @Post(':id/quizzes')
+  async createQuiz(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() createQuizRequestDto: CreateQuizRequestDto,
+  ) {
+    return this.companiesService.createQuiz(id, createQuizRequestDto);
   }
 
   @ApiOperation({ summary: 'Get members of company' })

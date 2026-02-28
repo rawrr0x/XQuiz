@@ -11,6 +11,7 @@ import { Invite } from '../invites/invite.entity';
 import { CompanyMember } from '../company-members/company-member.entity';
 import { CompanyMembersModule } from '../company-members/company-members.module';
 import { RequestModule } from '../requests/request.module';
+import { QuizzesModule } from '../quizzes/quizzes.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RequestModule } from '../requests/request.module';
     forwardRef(() => InviteModule),
     forwardRef(() => RequestModule),
     CompanyMembersModule,
+    QuizzesModule,
   ],
   controllers: [CompaniesController],
   providers: [CompanyRepository, CompaniesService],
