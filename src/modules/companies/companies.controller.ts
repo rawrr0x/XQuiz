@@ -100,6 +100,60 @@ export class CompaniesController {
     return 'ok';
   }
 
+  @ApiOperation({ summary: 'Make admin role to member' })
+  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({
+    name: 'userId',
+    description: 'ID of user you want to make admin',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Member role is ADMIN',
+  })
+  @UseGuards(OwnerGuard)
+  @Post(':id/members/:memberId/make-admin')
+  async setAdminRole(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('memberId', ParseIntPipe) memberId: number,
+  ) {
+    return this.companiesService.setAdminRole(id, memberId);
+  }
+
+  @ApiOperation({ summary: 'Remove admin role from member' })
+  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({
+    name: 'userId',
+    description: 'ID of user you want whose admin role you want to remove',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Member role is MEMBER',
+  })
+  @UseGuards(OwnerGuard)
+  @Post(':id/members/:memberId/remove-admin')
+  async removeAdminRole(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('memberId', ParseIntPipe) memberId: number,
+  ) {
+    return this.companiesService.removeAdminRole(id, memberId);
+  }
+
+  @ApiOperation({ summary: 'Get all company admins' })
+  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
+  @ApiResponse({ status: 200, description: 'All company admins' })
+  @UseGuards(OwnerGuard)
+  @Get(':id/admins')
+  async getCompanyAdmins(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.companiesService.findAdmins(id, paginationDto);
+  }
+
   @ApiOperation({ summary: 'Get all company invites' })
   @ApiParam({ name: 'id', description: 'ID of company you want to get' })
   @ApiQuery({
@@ -214,10 +268,7 @@ export class CompaniesController {
   @ApiResponse({ status: 201, description: 'Company have been deleted' })
   @UseGuards(OwnerGuard)
   @Delete(':id')
-  async delete(
-    @Param('id', ParseIntPipe) id: number,
-    @CurrentUser() user: User,
-  ) {
+  async delete(@Param('id', ParseIntPipe) id: number) {
     await this.companiesService.delete(id);
     return 'ok';
   }

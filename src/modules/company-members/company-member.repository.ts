@@ -7,6 +7,7 @@ import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { Pagination } from 'src/common/utils/pagination/pagination.util';
 import { MemberReturn } from 'src/common/interfaces/member-return.interface';
 import { Company } from '../companies/company.entity';
+import { CompanyRole } from 'src/common/enums/company-role.enum';
 
 @Injectable()
 export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
@@ -15,19 +16,6 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
     companyMemberRepository: Repository<CompanyMember>,
   ) {
     super(companyMemberRepository);
-  }
-
-  async findUserByMember(memberId: number) {
-    const member = await this.repository.findOne({
-      where: { id: memberId },
-      relations: ['user'],
-    });
-
-    if (!member) {
-      throw new NotFoundException();
-    }
-
-    return member.user;
   }
 
   async findUserMemberships(userId: number, paginationDto: PaginationDto) {
@@ -58,9 +46,33 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
     const correctData = data.map(
       (member) =>
         ({
+          id: member.user.id,
+          role: member.companyRole,
           email: member.user.email,
           name: member.user.name,
+        }) as MemberReturn,
+    );
+
+    return pagination.result(total, correctData);
+  }
+
+  async findCompanyAdmins(companyId: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<MemberReturn>(paginationDto);
+
+    const [data, total] = await this.repository.findAndCount({
+      where: { companyId, companyRole: CompanyRole.ADMIN },
+      relations: ['user'],
+      take: Number(pagination.limit),
+      skip: Number(pagination.offset()),
+    });
+
+    const correctData = data.map(
+      (member) =>
+        ({
           id: member.user.id,
+          role: member.companyRole,
+          email: member.user.email,
+          name: member.user.name,
         }) as MemberReturn,
     );
 
@@ -78,6 +90,15 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
       },
     });
     return member;
+  }
+
+  async setMemberRole(member: CompanyMember, role: CompanyRole) {
+    if (member.companyRole === role) {
+      throw new NotFoundException('Member already have this role');
+    }
+
+    member.companyRole = role;
+    return this.repository.save(member);
   }
 
   async create(userId: number, companyId: number) {

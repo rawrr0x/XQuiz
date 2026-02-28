@@ -50,7 +50,7 @@ export class InviteService {
     );
 
     if (existingMember) {
-      throw new ConflictException();
+      throw new ConflictException('User already joined company');
     }
 
     const existingInvite = await this.inviteRepository.findExistingInvite(
@@ -59,7 +59,7 @@ export class InviteService {
     );
 
     if (existingInvite) {
-      throw new ConflictException();
+      throw new ConflictException('Invite already exists');
     }
 
     return this.inviteRepository.create(dto, companyId);

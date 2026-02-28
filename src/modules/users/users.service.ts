@@ -22,8 +22,6 @@ import { Status } from 'src/common/enums/status.enum';
 import { DataSource } from 'typeorm';
 import { RequestService } from '../requests/request.service';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
-import { Company } from '../companies/company.entity';
 
 @Injectable()
 export class UsersService {
@@ -113,7 +111,6 @@ export class UsersService {
         companyId,
       );
 
-      //invite.status = Status.ACCEPTED;
       await this.inviteService.delete(invite.id);
 
       return companyMember;

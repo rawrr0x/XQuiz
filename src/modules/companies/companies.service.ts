@@ -20,6 +20,7 @@ import { CompanyMembersService } from '../company-members/company-members.servic
 import { RequestService } from '../requests/request.service';
 import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
+import { CompanyRole } from 'src/common/enums/company-role.enum';
 
 @Injectable()
 export class CompaniesService {
@@ -46,7 +47,7 @@ export class CompaniesService {
     const res = await this.companyRepository.findOneById(id);
 
     if (!res) {
-      throw new HttpException('NOT FOUND', HttpStatus.NOT_FOUND);
+      throw new NotFoundException('Company not found');
     }
 
     if (!res.visible) {
@@ -56,7 +57,8 @@ export class CompaniesService {
       );
 
       if (!companyMember) {
-        if (userId !== res.ownerId) throw new NotFoundException();
+        if (userId !== res.ownerId)
+          throw new NotFoundException('Company not found');
       }
     }
 
@@ -71,10 +73,20 @@ export class CompaniesService {
     const company = await this.companyRepository.findOneById(id);
 
     if (!company) {
-      throw new NotFoundException();
+      throw new NotFoundException('Company not found');
     }
 
     return this.companyMembersService.findCompanyMembers(id, paginationDto);
+  }
+
+  async findAdmins(id: number, paginationDto: PaginationDto) {
+    const company = await this.companyRepository.findOneById(id);
+
+    if (!company) {
+      throw new NotFoundException('Company not found');
+    }
+
+    return this.companyMembersService.findCompanyAdmins(id, paginationDto);
   }
 
   async findRequests(id: number, paginationDto: PaginationDto) {
@@ -93,23 +105,49 @@ export class CompaniesService {
     const invite = await this.inviteService.findOneById(inviteId);
 
     if (!invite) {
-      throw new NotFoundException();
+      throw new NotFoundException('Invite not found');
     }
 
     return this.inviteService.delete(inviteId);
+  }
+
+  async setAdminRole(companyId: number, userId: number) {
+    const member = await this.companyMembersService.findCompanyMember(
+      companyId,
+      userId,
+    );
+
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+
+    return this.companyMembersService.setMemberRole(member, CompanyRole.ADMIN);
+  }
+
+  async removeAdminRole(companyId: number, userId: number) {
+    const member = await this.companyMembersService.findCompanyMember(
+      companyId,
+      userId,
+    );
+
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+
+    return this.companyMembersService.setMemberRole(member, CompanyRole.MEMBER);
   }
 
   async deleteMember(companyId: number, userId: number) {
     const company = await this.companyRepository.findOneById(companyId);
 
     if (!company) {
-      throw new NotFoundException();
+      throw new NotFoundException('Company not found');
     }
 
     const user = await this.usersService.findById(userId);
 
     if (!user) {
-      throw new NotFoundException();
+      throw new NotFoundException('User not found');
     }
 
     const companyMember = await this.companyMembersService.findCompanyMember(
@@ -118,7 +156,7 @@ export class CompaniesService {
     );
 
     if (!companyMember) {
-      throw new NotFoundException();
+      throw new NotFoundException('Member not found');
     }
 
     return this.companyMembersService.delete(companyMember.id);
@@ -128,19 +166,18 @@ export class CompaniesService {
     const request = await this.requestService.findOneById(requestId);
 
     if (!request || request.status !== Status.PENDING) {
-      throw new NotFoundException();
+      throw new NotFoundException('Request not found');
     }
 
     const { userId, companyId } = request;
 
     if (companyId !== id) {
-      throw new NotFoundException();
+      throw new NotFoundException('Company not found');
     }
 
     return this.dataSource.transaction(async () => {
       const companyMember = await this.companyMembersService.create(userId, id);
 
-      //request.status = Status.ACCEPTED;
       await this.requestService.delete(request.id);
 
       return companyMember;
@@ -151,7 +188,7 @@ export class CompaniesService {
     const request = await this.requestService.findOneById(requestId);
 
     if (!request || request.status !== Status.PENDING) {
-      throw new NotFoundException();
+      throw new NotFoundException('Request not found');
     }
 
     return this.requestService.delete(request.id);
@@ -164,7 +201,7 @@ export class CompaniesService {
   async update(dto: UpdateCompanyDto, id: number) {
     const company = await this.companyRepository.findOneById(id);
     if (!company) {
-      throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
+      throw new NotFoundException('Company not found');
     }
 
     return this.companyRepository.update(id, dto);
@@ -174,7 +211,7 @@ export class CompaniesService {
     const company = await this.companyRepository.findOneById(id);
 
     if (!company) {
-      throw new HttpException('COMPANY NOT FOUND', HttpStatus.NOT_FOUND);
+      throw new NotFoundException('Company not found');
     }
 
     return this.companyRepository.delete(id);
