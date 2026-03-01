@@ -48,11 +48,11 @@ export class CompaniesController {
   }
 
   @ApiOperation({ summary: 'Get one company by id' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiResponse({ status: 200, type: Company })
-  @Get(':id')
+  @Get(':companyId')
   async getOneById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @CurrentUser() user: User,
   ) {
     return this.companiesService.findOneById(id, user.id);
@@ -70,18 +70,18 @@ export class CompaniesController {
   }
 
   @ApiOperation({ summary: 'Get members of company' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiResponse({ status: 200, type: Company })
-  @Get(':id/members')
+  @Get(':companyId/members')
   async getCompanyMembers(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Query() paginationDto: PaginationDto,
   ) {
     return this.companiesService.findMembers(id, paginationDto);
   }
 
   @ApiOperation({ summary: 'Delete member from company' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiParam({
     name: 'userId',
     description: 'ID of user you want to delete from company',
@@ -91,9 +91,9 @@ export class CompaniesController {
     description: 'User have been deleted from company',
   })
   @UseGuards(OwnerGuard)
-  @Post(':id/members/delete/:userId')
+  @Post(':companyId/members/delete/:userId')
   async deleteMember(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Param('userId', ParseIntPipe) userId: number,
   ) {
     await this.companiesService.deleteMember(id, userId);
@@ -101,7 +101,7 @@ export class CompaniesController {
   }
 
   @ApiOperation({ summary: 'Make admin role to member' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiParam({
     name: 'userId',
     description: 'ID of user you want to make admin',
@@ -111,16 +111,16 @@ export class CompaniesController {
     description: 'Member role is ADMIN',
   })
   @UseGuards(OwnerGuard)
-  @Post(':id/members/:memberId/make-admin')
+  @Post(':companyId/members/:memberId/make-admin')
   async setAdminRole(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Param('memberId', ParseIntPipe) memberId: number,
   ) {
     return this.companiesService.setAdminRole(id, memberId);
   }
 
   @ApiOperation({ summary: 'Remove admin role from member' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiParam({
     name: 'userId',
     description: 'ID of user you want whose admin role you want to remove',
@@ -130,32 +130,32 @@ export class CompaniesController {
     description: 'Member role is MEMBER',
   })
   @UseGuards(OwnerGuard)
-  @Post(':id/members/:memberId/remove-admin')
+  @Post(':companyId/members/:memberId/remove-admin')
   async removeAdminRole(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Param('memberId', ParseIntPipe) memberId: number,
   ) {
     return this.companiesService.removeAdminRole(id, memberId);
   }
 
   @ApiOperation({ summary: 'Get all company admins' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiQuery({
     type: PaginationDto,
     description: 'Optional data for pagination',
   })
   @ApiResponse({ status: 200, description: 'All company admins' })
   @UseGuards(OwnerGuard)
-  @Get(':id/admins')
+  @Get(':companyId/admins')
   async getCompanyAdmins(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Query() paginationDto: PaginationDto,
   ) {
     return this.companiesService.findAdmins(id, paginationDto);
   }
 
   @ApiOperation({ summary: 'Get all company invites' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiQuery({
     type: PaginationDto,
     description: 'Optional data for pagination',
@@ -166,21 +166,22 @@ export class CompaniesController {
     description: 'All company invites',
   })
   @UseGuards(OwnerGuard)
-  @Get(':id/invites')
+  @Get(':companyId/invites')
   async getAllInvites(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Query() paginationDto: PaginationDto,
   ) {
     return this.companiesService.findInvites(id, paginationDto);
   }
 
   @ApiOperation({ summary: 'Invite user' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiBody({ description: 'Data for inviting user', type: CreateInviteDto })
   @ApiResponse({ status: 201, description: 'User have been invited' })
   @UseGuards(OwnerGuard)
-  @Post(':id/invites')
+  @Post(':companyId/invites')
   async inviteUser(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @CurrentUser() owner: User,
     @Body() createInviteDto: CreateInviteDto,
   ) {
@@ -188,21 +189,21 @@ export class CompaniesController {
   }
 
   @ApiOperation({ summary: 'Cancel invite' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiParam({
     name: 'inviteId',
     description: 'ID of invite you want to cancel',
   })
   @ApiResponse({ status: 200, description: 'Invite have been canceled' })
   @UseGuards(OwnerGuard)
-  @Post(':id/invites/cancel/:inviteId')
+  @Post(':companyId/invites/cancel/:inviteId')
   async cancelInvite(@Param('inviteId', ParseIntPipe) inviteId: number) {
     await this.companiesService.cancelInvite(inviteId);
     return 'ok';
   }
 
   @ApiOperation({ summary: 'Get all company requests' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiQuery({
     type: PaginationDto,
     description: 'Optional data for pagination',
@@ -213,38 +214,38 @@ export class CompaniesController {
     description: 'All company requests',
   })
   @UseGuards(OwnerGuard)
-  @Get(':id/requests')
+  @Get(':companyId/requests')
   async getAllRequests(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Query() paginationDto: PaginationDto,
   ) {
     return this.companiesService.findRequests(id, paginationDto);
   }
 
   @ApiOperation({ summary: 'Accept user request to join to company' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiParam({
     name: 'requestId',
     description: 'ID of request you want to accept',
   })
   @ApiResponse({ status: 200, description: 'User have been added to company' })
   @UseGuards(OwnerGuard)
-  @Post(':id/requests/accept/:requestId')
+  @Post(':companyId/requests/accept/:requestId')
   async acceptRequest(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @Param('requestId', ParseIntPipe) requestId: number,
   ) {
     return this.companiesService.acceptRequest(requestId, id);
   }
 
   @ApiOperation({ summary: 'Decline user request to join to company' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
   @ApiParam({
     name: 'requestId',
     description: 'ID of request you want to decline',
   })
   @UseGuards(OwnerGuard)
-  @Post(':id/requests/decline/:requestId')
+  @Post(':companyId/requests/decline/:requestId')
   async declineRequest(@Param('requestId', ParseIntPipe) requestId: number) {
     await this.companiesService.declineRequest(requestId);
     return 'ok';
@@ -254,9 +255,9 @@ export class CompaniesController {
   @ApiBody({ description: 'Data for company updating', type: UpdateCompanyDto })
   @ApiResponse({ status: 201, description: 'Company have been updated' })
   @UseGuards(OwnerGuard)
-  @Patch(':id')
+  @Patch(':companyId')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('companyId', ParseIntPipe) id: number,
     @CurrentUser() user: User,
     @Body() updateCompanyDto: UpdateCompanyDto,
   ) {
@@ -264,11 +265,14 @@ export class CompaniesController {
   }
 
   @ApiOperation({ summary: 'Delete company' })
-  @ApiParam({ name: 'id', description: 'ID of company you want to delete' })
+  @ApiParam({
+    name: 'companyId',
+    description: 'ID of company you want to delete',
+  })
   @ApiResponse({ status: 201, description: 'Company have been deleted' })
   @UseGuards(OwnerGuard)
-  @Delete(':id')
-  async delete(@Param('id', ParseIntPipe) id: number) {
+  @Delete(':companyId')
+  async delete(@Param('companyId', ParseIntPipe) id: number) {
     await this.companiesService.delete(id);
     return 'ok';
   }

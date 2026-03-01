@@ -22,7 +22,7 @@ export class OwnerGuard implements CanActivate {
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const request: Request = ctx.switchToHttp().getRequest();
-    const companyId = Number(request.params.id);
+    const companyId = Number(request.params.companyId);
     const user = request.user as User;
 
     const existingUser = await this.usersService.findById(user.id);
