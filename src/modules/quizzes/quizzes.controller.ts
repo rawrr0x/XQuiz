@@ -24,6 +24,9 @@ import { OwnerGuard } from '../companies/guards/owner.guard';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { Quiz } from './quiz.entity';
 import { UpdateQuizRequestDto } from './dto/update-quiz-request.dto';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { User } from '../users/user.entity';
+import { SubmitQuizDto } from './dto/submit-quiz.dto';
 
 @ApiTags('quizzes')
 @UseGuards(JwtAuthGuard)
@@ -56,6 +59,33 @@ export class QuizzesController {
     @Body() createQuizDto: CreateQuizRequestDto,
   ) {
     return this.quizzesService.create(companyId, createQuizDto);
+  }
+
+  @ApiOperation({ summary: 'Start quiz' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'id', description: 'ID of quiz you want to start' })
+  @ApiResponse({
+    status: 201,
+    description: 'Client received a quiz',
+    type: Quiz,
+  })
+  @Post(':companyId/start/:id')
+  async startQuiz(
+    @Param('companyId', ParseIntPipe) companyId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: User,
+  ) {
+    return this.quizzesService.findFullQuiz(user.id, companyId, id);
+  }
+
+  @Post(':companyId/submit/:id')
+  async submitQuiz(
+    @Param('companyId', ParseIntPipe) companyId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() submitQuizDto: SubmitQuizDto,
+    @CurrentUser() user: User,
+  ) {
+    return this.quizzesService.submitQuiz(user.id, submitQuizDto);
   }
 
   @ApiOperation({ summary: 'Update quiz' })

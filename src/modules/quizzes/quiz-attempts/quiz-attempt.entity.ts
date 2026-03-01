@@ -20,8 +20,11 @@ export class QuizAttempt extends BaseEntity {
   quiz: Quiz;
 
   @Column()
-  rightAnswersCount: number;
+  answersCount: number;
 
   @Column()
+  rightAnswersCount: number;
+
+  @Column({ type: 'float' })
   score: number;
 }

@@ -27,6 +27,18 @@ export class User extends BaseEntity {
   @OneToMany(() => CompanyMember, (companyMember) => companyMember.user)
   companyMembers: CompanyMember[];
 
+  @Column({ default: 0 })
+  answersAmount: number;
+
+  @Column({ default: 0 })
+  rightAnswersAmount: number;
+
+  @Column({ default: 0 })
+  attemptsAmount: number;
+
+  @Column({ type: 'float', default: 0 })
+  overallScore: number;
+
   @OneToMany(() => Invite, (invite) => invite.user)
   invites: Invite[];
 
