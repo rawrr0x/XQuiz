@@ -4,6 +4,7 @@ import { BaseEntity } from '../../common/base.entity';
 import { CompanyMember } from '../company-members/company-member.entity';
 import { Invite } from '../invites/invite.entity';
 import { Request } from '../requests/request.entity';
+import { Quiz } from '../quizzes/quiz.entity';
 
 @Entity('companies')
 export class Company extends BaseEntity {
@@ -31,4 +32,7 @@ export class Company extends BaseEntity {
 
   @OneToMany(() => Request, (request) => request.company)
   requests: Request[];
+
+  @OneToMany(() => Quiz, (quiz) => quiz.company)
+  quizzes: Quiz[];
 }

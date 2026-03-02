@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { BaseRepository } from 'src/common/base.repository';
 import { Company } from './company.entity';
 import { InjectRepository } from '@nestjs/typeorm';
