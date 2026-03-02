@@ -16,14 +16,18 @@ export class Request extends BaseEntity {
   })
   status: Status;
 
-  @ManyToOne(() => User, (user) => user.requests)
+  @ManyToOne(() => User, (user) => user.requests, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'userId' })
   user: User;
 
   @Column()
   userId: number;
 
-  @ManyToOne(() => Company, (company) => company.requests)
+  @ManyToOne(() => Company, (company) => company.requests, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'companyId' })
   company: Company;
 

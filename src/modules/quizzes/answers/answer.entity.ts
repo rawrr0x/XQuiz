@@ -17,7 +17,9 @@ export class Answer extends BaseEntity {
   @Column()
   questionId: number;
 
-  @ManyToOne(() => Question, (question) => question.answers)
+  @ManyToOne(() => Question, (question) => question.answers, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'questionId' })
   question: Question;
 }
