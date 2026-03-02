@@ -51,24 +51,8 @@ export class UserRepository extends BaseRepository<User> {
     }
 
     const updatedAttemptsAmount = user.attemptsAmount + 1;
-    let updatedOverallScore = user.overallScore;
 
-    if (updatedAttemptsAmount === 1) {
-      const currentAnswersAmount = user.answersAmount + answers;
-      const currentRightAnswersAmount = user.rightAnswersAmount + rightAnswers;
-      updatedOverallScore = currentRightAnswersAmount / currentAnswersAmount;
-
-      await this.repository.update(user.id, {
-        answersAmount: currentAnswersAmount,
-        rightAnswersAmount: currentRightAnswersAmount,
-        attemptsAmount: updatedAttemptsAmount,
-        overallScore: updatedOverallScore,
-      });
-
-      return user.overallScore;
-    }
-
-    updatedOverallScore =
+    const updatedOverallScore =
       (user.rightAnswersAmount + rightAnswers) / (user.answersAmount + answers);
 
     const currentAnswersAmount = user.answersAmount + answers;

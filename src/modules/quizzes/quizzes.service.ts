@@ -67,7 +67,6 @@ export class QuizzesService {
     return quiz;
   }
 
-  // check and rework all func
   async submitQuiz(userId: number, dto: SubmitQuizDto) {
     const user = await this.usersService.findById(userId);
 
