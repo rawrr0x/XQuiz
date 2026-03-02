@@ -22,6 +22,7 @@ import { Status } from 'src/common/enums/status.enum';
 import { DataSource } from 'typeorm';
 import { RequestService } from '../requests/request.service';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
+import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
 export class UsersService {
@@ -35,6 +36,8 @@ export class UsersService {
     private readonly companiesService: CompaniesService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly dataSource: DataSource,
+    @Inject(CACHE_MANAGER)
+    private readonly cache: Cache,
   ) {}
   async findAll(
     paginationDto: PaginationDto,
@@ -44,10 +47,22 @@ export class UsersService {
   }
 
   async findById(id: number): Promise<User | null> {
+    const cacheKey = `user:${id}`;
+
+    const cached = await this.cache.get<User>(cacheKey);
+    if (cached) {
+      Logger.log('User exists in REDIS');
+      return cached;
+    }
+
+    Logger.log('User DOESNT exists in REDIS');
     const res = await this.userRepository.findOneById(id);
     if (!res) {
       throw new NotFoundException();
     }
+
+    await this.cache.set(cacheKey, res, 300000);
+
     Logger.log(`GET:/users/${id} -> user with ID:${id} have been received`);
     return res;
   }

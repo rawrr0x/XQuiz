@@ -11,23 +11,34 @@ services:
       - .:/app
       - /app/node_modules
     ports:
-      - ${PORT}:5000
+      - 5000:5000
     command: npm run start:dev
     depends_on:
       - xquiz-postgres
     restart: always
   xquiz-postgres:
     container_name: xquiz-postgres
-    image: postgres:17
+    image: postgres:18
     env_file:
       - .env
     environment:
       PGDATA: /var/lib/postgresql/data
     ports:
-      - ${POSTGRES_PORT}:5432
+      - 5432:5432
     volumes:
       - pg_data:/var/lib/postgresql/data
+    restart: always
+  xquiz-redis:
+    container_name: xquiz-redis
+    image: redis:latest
+    ports:
+      - '${REDIS_PORT}:6379'
+    volumes:
+      - redis-data:/data
+    environment:
+      - REDIS_ARGS=--requirepass ${REDIS_PASSWORD} --appendonly yes
     restart: always
 
 volumes:
   pg_data:
+  redis-data:
