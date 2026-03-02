@@ -115,25 +115,7 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
       throw new NotFoundException('Member not found');
     }
 
-    let updatedScore = member.averageScore;
-
-    if (member.attempts.length === 1) {
-      const currentMemberAnswers = member.answersAmount + answers;
-      const currentMemberRightAnswers =
-        member.rightAnswersAmount + rightAnswers;
-
-      updatedScore = rightAnswers / answers;
-
-      await this.repository.update(member.id, {
-        answersAmount: currentMemberAnswers,
-        rightAnswersAmount: currentMemberRightAnswers,
-        averageScore: updatedScore,
-      });
-
-      return member.averageScore;
-    }
-
-    updatedScore =
+    const updatedScore =
       (member.rightAnswersAmount + rightAnswers) /
       (member.answersAmount + answers);
 
