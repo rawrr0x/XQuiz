@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../../common/base.repository';
 import { QuizAttempt } from './quiz-attempt.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { CreateQuizAttemptDto } from './dto/create-quiz-attempt.dto';
 import { UpdateQuizAttemptDto } from './dto/update-quiz-attempt.dto';
 
@@ -15,9 +15,18 @@ export class QuizAttemptRepository extends BaseRepository<QuizAttempt> {
     super(quizAttemptRepository);
   }
 
-  async findQuizAttempt(memberId: number, quizId: number) {
-    const quizAttempt = await this.repository.findOne({
-      where: [{ memberId }, { quizId }],
+  async findQuizAttempts(
+    memberId: number,
+    quizId: number,
+    dateStart: Date,
+    dateEnd: Date,
+  ) {
+    const quizAttempt = await this.repository.find({
+      where: {
+        memberId,
+        quizId,
+        updatedAt: Between(dateStart, dateEnd),
+      },
     });
     return quizAttempt;
   }

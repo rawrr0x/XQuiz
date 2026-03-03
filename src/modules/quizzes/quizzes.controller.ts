@@ -75,7 +75,7 @@ export class QuizzesController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: User,
   ) {
-    return this.quizzesService.findFullQuiz(user.id, companyId, id);
+    return this.quizzesService.startQuiz(user.id, companyId, id);
   }
 
   @Post(':companyId/submit/:id')
@@ -100,7 +100,7 @@ export class QuizzesController {
     description: 'Quiz have been updated',
   })
   @UseGuards(OwnerGuard)
-  @Patch(':id')
+  @Patch(':companyId/update/:id')
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateQuizDto: UpdateQuizRequestDto,
@@ -112,7 +112,7 @@ export class QuizzesController {
   @ApiParam({ name: 'id', description: 'ID of quiz you want to delete' })
   @ApiResponse({ status: 200, description: 'Quiz have been deleted' })
   @UseGuards(OwnerGuard)
-  @Delete(':id')
+  @Delete(':companyId/delete/:id')
   async delete(@Param('id', ParseIntPipe) id: number) {
     await this.quizzesService.delete(id);
     return 'ok';
