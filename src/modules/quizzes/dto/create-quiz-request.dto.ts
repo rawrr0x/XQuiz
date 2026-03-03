@@ -1,7 +1,9 @@
 import {
   ArrayMinSize,
   IsArray,
+  IsNumber,
   IsString,
+  Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -19,6 +21,11 @@ export class CreateQuizRequestDto {
   @IsString()
   @MinLength(1)
   description: string;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(1)
+  completionFrequency: number;
 
   @ApiProperty({
     description: 'Array of questions for quiz',

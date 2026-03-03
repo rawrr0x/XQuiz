@@ -34,7 +34,7 @@ export class QuizzesService {
     return this.quizRepository.findCompanyQuizzes(companyId, paginationDto);
   }
 
-  async findFullQuiz(userId: number, companyId: number, quizId: number) {
+  async startQuiz(userId: number, companyId: number, quizId: number) {
     const user = await this.usersService.findById(userId);
 
     if (!user) {
@@ -52,10 +52,12 @@ export class QuizzesService {
       user.id,
     );
 
-    if (!existingUser && user.id !== company.ownerId) {
-      throw new NotFoundException(
-        `User is not a member in company with ID:${company.id}`,
-      );
+    if (!existingUser) {
+      if (user.id !== company.ownerId) {
+        throw new NotFoundException(
+          `User is not a member in company with ID:${company.id}`,
+        );
+      }
     }
 
     const quiz = await this.quizRepository.findFullQuiz(quizId);
@@ -64,6 +66,28 @@ export class QuizzesService {
       throw new NotFoundException('Quiz not found');
     }
 
+    if (existingUser) {
+      const dateStart = new Date();
+      dateStart.setHours(0, 0, 0, 0);
+
+      const dateEnd = new Date();
+      dateEnd.setHours(23, 59, 59, 999);
+
+      const quizAttempts = await this.quizAttemptsService.findQuizAttempts(
+        existingUser.id,
+        quiz.id,
+        dateStart,
+        dateEnd,
+      );
+
+      if (quizAttempts.length > 0) {
+        if (quizAttempts.length >= quiz.completionFrequency) {
+          throw new ConflictException(
+            'You have used up your attempts for this quiz',
+          );
+        }
+      }
+    }
     return quiz;
   }
 
@@ -143,10 +167,11 @@ export class QuizzesService {
 
   async create(companyId: number, dto: CreateQuizRequestDto) {
     return this.dataSource.transaction(async (manager) => {
-      const { title, description } = dto;
+      const { title, description, completionFrequency } = dto;
       const quiz = await this.quizRepository.create(companyId, {
         title,
         description,
+        completionFrequency,
       });
 
       if (!quiz) {
@@ -154,6 +179,11 @@ export class QuizzesService {
       }
 
       for (const question of dto.questions) {
+        if (question.answers.length !== question.maxAnswersCount) {
+          throw new ConflictException(
+            `Question must have ${question.maxAnswersCount} answers`,
+          );
+        }
         const createdQuestion = await this.questionsService.create(quiz.id, {
           title: question.title,
           maxAnswersCount: question.maxAnswersCount,
