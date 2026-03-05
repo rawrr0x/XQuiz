@@ -18,6 +18,7 @@ import { CompanyMembersService } from '../company-members/company-members.servic
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { QuizAttemptsService } from './quiz-attempts/quiz-attempts.service';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
+import { QuizAttempt } from './quiz-attempts/quiz-attempt.entity';
 
 @Injectable()
 export class QuizzesService {
@@ -162,6 +163,15 @@ export class QuizzesService {
           quizAttempt.answersCount,
           quizAttempt.rightAnswersCount,
         );
+
+      const cacheKey = `quiz_attempt:user:${userId}:quiz:${quiz.id}:completedAt:${quizAttempt.createdAt.toISOString()}`;
+
+      const cachedQuizAttempt = await this.cache.get<QuizAttempt>(cacheKey);
+      if (cachedQuizAttempt) {
+        await this.cache.del(cacheKey);
+      }
+
+      await this.cache.set(cacheKey, quizAttempt);
 
       return quizAttempt;
     });
