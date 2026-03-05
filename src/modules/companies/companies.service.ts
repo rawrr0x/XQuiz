@@ -19,6 +19,7 @@ import { RequestService } from '../requests/request.service';
 import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
 import { CompanyRole } from 'src/common/enums/company-role.enum';
+import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
 export class CompaniesService {
@@ -32,6 +33,8 @@ export class CompaniesService {
     private readonly usersService: UsersService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly dataSource: DataSource,
+    @Inject(CACHE_MANAGER)
+    private readonly cache: Cache,
   ) {}
 
   async findAll(
@@ -42,25 +45,45 @@ export class CompaniesService {
   }
 
   async findOneById(id: number, userId: number): Promise<Company | null> {
-    const res = await this.companyRepository.findOneById(id);
+    const cacheKey = `company:${id}`;
 
-    if (!res) {
+    const cachedCompany = await this.cache.get<Company>(cacheKey);
+
+    // ********************** rework ************************
+    if (cachedCompany) {
+      if (!cachedCompany.visible) {
+        const companyMember =
+          await this.companyMembersService.findCompanyMember(id, userId);
+
+        if (!companyMember) {
+          if (userId !== cachedCompany.ownerId)
+            throw new NotFoundException('Company not found');
+        }
+
+        return cachedCompany;
+      }
+    }
+    // *********************** rework *************************
+
+    const company = await this.companyRepository.findOneById(id);
+
+    if (!company) {
       throw new NotFoundException('Company not found');
     }
 
-    if (!res.visible) {
+    if (!company.visible) {
       const companyMember = await this.companyMembersService.findCompanyMember(
         id,
         userId,
       );
 
       if (!companyMember) {
-        if (userId !== res.ownerId)
+        if (userId !== company.ownerId)
           throw new NotFoundException('Company not found');
       }
     }
 
-    return res;
+    return company;
   }
 
   async findUserCompanies(userId: number, paginationDto: PaginationDto) {

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { CompaniesService } from '../companies/companies.service';
 import { CompanyMembersService } from '../company-members/company-members.service';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { QuizAttemptsService } from './quiz-attempts/quiz-attempts.service';
+import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
 export class QuizzesService {
@@ -28,6 +30,8 @@ export class QuizzesService {
     private readonly companiesService: CompaniesService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly quizAttemptsService: QuizAttemptsService,
+    @Inject(CACHE_MANAGER)
+    private readonly cache: Cache,
   ) {}
 
   async findCompanyQuizzes(companyId: number, paginationDto: PaginationDto) {
@@ -60,11 +64,19 @@ export class QuizzesService {
       }
     }
 
-    const quiz = await this.quizRepository.findFullQuiz(quizId);
+    const cacheKey = `quiz:${quizId}`;
+
+    let quiz = await this.cache.get<Quiz | null>(cacheKey);
+
+    if (!quiz) {
+      quiz = await this.quizRepository.findFullQuiz(quizId);
+    }
 
     if (!quiz) {
       throw new NotFoundException('Quiz not found');
     }
+
+    await this.cache.set(cacheKey, quiz);
 
     if (existingUser) {
       const dateStart = new Date();
@@ -162,6 +174,10 @@ export class QuizzesService {
         quizAttempt.rightAnswersCount,
       );
 
+    const cacheKey = `quiz_attempt:quiz:${quiz.id}:user:${userId}:completedAt:${quizAttempt.createdAt.toISOString()}`;
+
+    await this.cache.set(cacheKey, quizAttempt);
+
     return quizAttempt;
   }
 
@@ -179,9 +195,9 @@ export class QuizzesService {
       }
 
       for (const question of dto.questions) {
-        if (question.answers.length !== question.maxAnswersCount) {
+        if (question.answers.length <= question.maxAnswersCount) {
           throw new ConflictException(
-            `Question must have ${question.maxAnswersCount} answers`,
+            `Question must have minimum ${question.maxAnswersCount + 1} answers`,
           );
         }
         const createdQuestion = await this.questionsService.create(quiz.id, {
@@ -196,25 +212,47 @@ export class QuizzesService {
         }
       }
 
-      return manager.findOne(Quiz, {
+      const createdQuiz = await manager.findOne(Quiz, {
         where: { id: quiz.id },
         relations: ['questions', 'questions.answers'],
       });
+
+      await this.cache.set(`quiz:${createdQuiz?.id}`, createdQuiz);
+
+      return createdQuiz;
     });
   }
 
   async update(id: number, dto: UpdateQuizRequestDto) {
+    const cacheKey = `quiz:${id}`;
+
+    const cachedQuiz = await this.cache.get(cacheKey);
+    if (cachedQuiz) {
+      await this.cache.del(cacheKey);
+    }
+
     const quiz = await this.quizRepository.findOneById(id);
 
     if (!quiz) {
       throw new NotFoundException('Quiz not found');
     }
 
-    return this.quizRepository.update(id, dto);
+    const updatedQuiz = await this.quizRepository.update(id, dto);
+
+    await this.cache.set(cacheKey, updatedQuiz);
+
+    return updatedQuiz;
   }
 
   async delete(id: number) {
     const quiz = await this.quizRepository.findOneById(id);
+
+    const cacheKey = `quiz:${id}`;
+
+    const cachedQuiz = await this.cache.get(cacheKey);
+    if (cachedQuiz) {
+      await this.cache.del(cacheKey);
+    }
 
     if (!quiz) {
       throw new NotFoundException('Quiz not found');

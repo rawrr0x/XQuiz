@@ -65,6 +65,6 @@ export class UserRepository extends BaseRepository<User> {
       overallScore: updatedOverallScore,
     });
 
-    return user.overallScore;
+    return this.findOneById(user.id);
   }
 }
