@@ -38,47 +38,53 @@ export class QuizzesService {
     return this.quizRepository.findCompanyQuizzes(companyId, paginationDto);
   }
 
-  async startQuiz(userId: number, companyId: number, quizId: number) {
-    const user = await this.usersService.findById(userId);
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const company = await this.companiesService.findOneById(companyId, user.id);
-
-    if (!company) {
-      throw new NotFoundException('Company not found');
-    }
-
-    const existingUser = await this.companyMembersService.findCompanyMember(
-      company.id,
-      user.id,
-    );
-
-    if (!existingUser) {
-      if (user.id !== company.ownerId) {
-        throw new NotFoundException(
-          `User is not a member in company with ID:${company.id}`,
-        );
-      }
-    }
-
-    const cacheKey = `quiz:${quizId}`;
-
-    let quiz = await this.cache.get<Quiz | null>(cacheKey);
-
-    if (!quiz) {
-      quiz = await this.quizRepository.findFullQuiz(quizId);
-    }
+  async checkData(userId: number, quizId: number) {
+    const quiz = await this.quizRepository.findFullQuiz(quizId);
 
     if (!quiz) {
       throw new NotFoundException('Quiz not found');
     }
 
-    await this.cache.set(cacheKey, quiz);
+    const member = await this.companyMembersService.findCompanyMember(
+      quiz.companyId,
+      userId,
+    );
 
-    if (existingUser) {
+    if (!member) {
+      const company = await this.companiesService.findOneById(
+        quiz.companyId,
+        userId,
+      );
+
+      if (company) {
+        if (userId !== company.ownerId) {
+          throw new NotFoundException(
+            `User is not a member in company with ID:${company.id}`,
+          );
+        }
+      }
+
+      throw new NotFoundException(
+        `User is not a member in company with ID:${quiz.companyId}`,
+      );
+    }
+
+    return {
+      quiz,
+      member,
+    };
+  }
+
+  async startQuiz(userId: number, companyId: number, quizId: number) {
+    const company = await this.companiesService.findOneById(companyId, userId);
+
+    if (!company) {
+      throw new NotFoundException('Company not found');
+    }
+
+    const { quiz, member } = await this.checkData(userId, quizId);
+
+    if (member) {
       const dateStart = new Date();
       dateStart.setHours(0, 0, 0, 0);
 
@@ -86,44 +92,26 @@ export class QuizzesService {
       dateEnd.setHours(23, 59, 59, 999);
 
       const quizAttempts = await this.quizAttemptsService.findQuizAttempts(
-        existingUser.id,
+        member.id,
         quiz.id,
         dateStart,
         dateEnd,
       );
 
-      if (quizAttempts.length > 0) {
-        if (quizAttempts.length >= quiz.completionFrequency) {
-          throw new ConflictException(
-            'You have used up your attempts for this quiz',
-          );
-        }
+      if (
+        quizAttempts.length > 0 &&
+        quizAttempts.length >= quiz.completionFrequency
+      ) {
+        throw new ConflictException(
+          'You have used up your attempts for this quiz',
+        );
       }
     }
     return quiz;
   }
 
   async submitQuiz(userId: number, dto: SubmitQuizDto) {
-    const user = await this.usersService.findById(userId);
-
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    const quiz = await this.quizRepository.findFullQuiz(dto.quizId);
-
-    if (!quiz || quiz.id !== dto.quizId) {
-      throw new NotFoundException('Quiz not found');
-    }
-
-    const member = await this.companyMembersService.findCompanyMember(
-      quiz.companyId,
-      user.id,
-    );
-
-    if (!member) {
-      throw new NotFoundException('User is not member of company');
-    }
+    const { quiz, member } = await this.checkData(userId, dto.quizId);
 
     const questions = quiz.questions;
     const submitQuestions = dto.questions;
@@ -152,33 +140,31 @@ export class QuizzesService {
 
     const score = rightQuestions / quiz.questions.length;
 
-    const quizAttempt = await this.quizAttemptsService.create({
-      memberId: member.id,
-      quizId: quiz.id,
-      answersCount: questions.length,
-      rightAnswersCount: rightQuestions,
-      score,
+    return this.dataSource.transaction(async () => {
+      const quizAttempt = await this.quizAttemptsService.create({
+        memberId: member.id,
+        quizId: quiz.id,
+        answersCount: questions.length,
+        rightAnswersCount: rightQuestions,
+        score,
+      });
+
+      const updatedMemberScore =
+        await this.companyMembersService.updateMemberAverageScore(
+          member.id,
+          quizAttempt.answersCount,
+          quizAttempt.rightAnswersCount,
+        );
+
+      const updatedUserOverallScore =
+        await this.usersService.updateUserOverallScore(
+          userId,
+          quizAttempt.answersCount,
+          quizAttempt.rightAnswersCount,
+        );
+
+      return quizAttempt;
     });
-
-    const updatedMemberScore =
-      await this.companyMembersService.updateMemberAverageScore(
-        member.id,
-        quizAttempt.answersCount,
-        quizAttempt.rightAnswersCount,
-      );
-
-    const updatedUserOverallScore =
-      await this.usersService.updateUserOverallScore(
-        user.id,
-        quizAttempt.answersCount,
-        quizAttempt.rightAnswersCount,
-      );
-
-    const cacheKey = `quiz_attempt:quiz:${quiz.id}:user:${userId}:completedAt:${quizAttempt.createdAt.toISOString()}`;
-
-    await this.cache.set(cacheKey, quizAttempt);
-
-    return quizAttempt;
   }
 
   async create(companyId: number, dto: CreateQuizRequestDto) {
