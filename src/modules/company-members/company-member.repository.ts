@@ -101,6 +101,36 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
     return this.repository.save(member);
   }
 
+  async updateMemberAverageScore(
+    memberId: number,
+    answers: number,
+    rightAnswers: number,
+  ) {
+    const member = await this.repository.findOne({
+      where: { id: memberId },
+      relations: ['attempts'],
+    });
+
+    if (!member) {
+      throw new NotFoundException('Member not found');
+    }
+
+    const updatedScore =
+      (member.rightAnswersAmount + rightAnswers) /
+      (member.answersAmount + answers);
+
+    const currentMemberAnswers = member.answersAmount + answers;
+    const currentMemberRightAnswers = member.rightAnswersAmount + rightAnswers;
+
+    await this.repository.update(member.id, {
+      answersAmount: currentMemberAnswers,
+      rightAnswersAmount: currentMemberRightAnswers,
+      averageScore: updatedScore,
+    });
+
+    return member.averageScore;
+  }
+
   async create(userId: number, companyId: number) {
     const member = this.repository.create({ userId, companyId });
     return this.repository.save(member);

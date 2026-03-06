@@ -20,7 +20,9 @@ export class Company extends BaseEntity {
   @Column()
   ownerId: number;
 
-  @ManyToOne(() => User, (user) => user.ownCompanies)
+  @ManyToOne(() => User, (user) => user.ownCompanies, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'ownerId' })
   owner: User;
 

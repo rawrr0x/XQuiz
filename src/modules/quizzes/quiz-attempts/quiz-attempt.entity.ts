@@ -8,20 +8,27 @@ export class QuizAttempt extends BaseEntity {
   @Column()
   memberId: number;
 
-  @ManyToOne(() => CompanyMember, (member) => member.attempts)
+  @ManyToOne(() => CompanyMember, (member) => member.attempts, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'memberId' })
   member: CompanyMember;
 
   @Column()
   quizId: number;
 
-  @ManyToOne(() => Quiz, (quiz) => quiz.attempts)
+  @ManyToOne(() => Quiz, (quiz) => quiz.attempts, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'quizId' })
   quiz: Quiz;
 
   @Column()
-  rightAnswersCount: number;
+  answersCount: number;
 
   @Column()
+  rightAnswersCount: number;
+
+  @Column({ type: 'float' })
   score: number;
 }

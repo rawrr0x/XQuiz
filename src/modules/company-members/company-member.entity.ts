@@ -30,4 +30,13 @@ export class CompanyMember extends BaseEntity {
 
   @OneToMany(() => QuizAttempt, (attempts) => attempts.member)
   attempts: QuizAttempt[];
+
+  @Column({ default: 0 })
+  answersAmount: number;
+
+  @Column({ default: 0 })
+  rightAnswersAmount: number;
+
+  @Column({ type: 'float', default: 0 })
+  averageScore: number;
 }

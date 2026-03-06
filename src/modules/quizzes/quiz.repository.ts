@@ -25,6 +25,14 @@ export class QuizRepository extends BaseRepository<Quiz> {
     return pagination.result(total, data);
   }
 
+  async findFullQuiz(id: number) {
+    const quiz = await this.repository.findOne({
+      where: { id },
+      relations: ['questions', 'questions.answers'],
+    });
+    return quiz;
+  }
+
   async create(companyId: number, dto: CreateQuizDto) {
     const quiz = this.repository.create({ companyId, ...dto });
     return this.repository.save(quiz);

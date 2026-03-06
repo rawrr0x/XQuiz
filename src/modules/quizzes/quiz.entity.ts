@@ -18,7 +18,9 @@ export class Quiz extends BaseEntity {
   @Column()
   companyId: number;
 
-  @ManyToOne(() => Company, (company) => company.quizzes)
+  @ManyToOne(() => Company, (company) => company.quizzes, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'companyId' })
   company: Company;
 

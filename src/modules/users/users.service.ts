@@ -180,6 +180,18 @@ export class UsersService {
     return res;
   }
 
+  async updateUserOverallScore(
+    userId: number,
+    answers: number,
+    rightAnswers: number,
+  ) {
+    return this.userRepository.updateUserOverallScore(
+      userId,
+      answers,
+      rightAnswers,
+    );
+  }
+
   async delete(id: number, email: string): Promise<void> {
     const user = await this.userRepository.findOneByEmail(email);
 

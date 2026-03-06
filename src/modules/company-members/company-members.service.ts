@@ -47,6 +47,18 @@ export class CompanyMembersService {
     return this.companyMemberRepository.setMemberRole(member, role);
   }
 
+  async updateMemberAverageScore(
+    memberId: number,
+    answers: number,
+    rightAnswers: number,
+  ) {
+    return this.companyMemberRepository.updateMemberAverageScore(
+      memberId,
+      answers,
+      rightAnswers,
+    );
+  }
+
   async create(userId: number, companyId: number) {
     const existingMember = await this.findCompanyMember(companyId, userId);
 

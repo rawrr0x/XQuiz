@@ -19,11 +19,16 @@ export class CompanyRepository extends BaseRepository<Company> {
   async findAllFiltered(paginationDto: PaginationDto, ownerId: number) {
     const pagination = new Pagination<Company>(paginationDto);
 
-    const [data, total] = await this.repository.findAndCount({
-      where: [{ visible: true }, { visible: false, ownerId: ownerId }],
-      take: Number(pagination.limit),
-      skip: Number(pagination.offset()),
-    });
+    const query = this.repository
+      .createQueryBuilder('company')
+      .leftJoin('company_member', 'cm', 'cm.companyId = company.id')
+      .where('company.visible = :visible', { visible: true })
+      .orWhere('company.ownerId = :ownerId', { ownerId })
+      .orWhere('cm.userId = :userId', { userId: ownerId })
+      .skip(pagination.offset())
+      .take(pagination.limit);
+
+    const [data, total] = await query.getManyAndCount();
 
     return pagination.result(total, data);
   }

@@ -16,14 +16,18 @@ export class Invite extends BaseEntity {
   })
   status: Status;
 
-  @ManyToOne(() => User, (user) => user.invites)
+  @ManyToOne(() => User, (user) => user.invites, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'userId' })
   user: User;
 
   @Column()
   userId: number;
 
-  @ManyToOne(() => Company, (company) => company.invites)
+  @ManyToOne(() => Company, (company) => company.invites, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'companyId' })
   company: Company;
 
