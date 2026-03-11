@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
@@ -29,6 +30,8 @@ import { Invite } from '../invites/invite.entity';
 import { CompanyMember } from '../company-members/company-member.entity';
 import { Company } from '../companies/company.entity';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
+import type { Response } from 'express';
+import { Parser } from 'json2csv';
 
 @ApiTags('users')
 @Controller('users')
@@ -172,6 +175,51 @@ export class UsersController {
   ) {
     await this.userService.leaveCompany(user.id, id);
     return 'ok';
+  }
+
+  @ApiOperation({ summary: 'Export all user attempt in JSON file' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client received JSON file with all attempts',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Get('attempts/export/json')
+  async getAllAttemptsJSON(@CurrentUser() user: User, @Res() res: Response) {
+    const attempts = await this.userService.findAllUserAttemptsToExport(
+      user.id,
+    );
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=quiz-attempts.json',
+    );
+
+    res.json(attempts);
+  }
+
+  @ApiOperation({ summary: 'Export all user attempt in CSV file' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client received CSV file with all attempts',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Get('attempts/export/csv')
+  async getAllAttemptsCSV(@CurrentUser() user: User, @Res() res: Response) {
+    const attempts = await this.userService.findAllUserAttemptsToExport(
+      user.id,
+    );
+
+    const parser = new Parser();
+    const csv = parser.parse(attempts);
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=quiz-attempts.csv',
+    );
+
+    res.send(csv);
   }
 
   @ApiOperation({ summary: 'Get one user by id' })

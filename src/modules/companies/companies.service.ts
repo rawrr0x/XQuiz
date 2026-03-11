@@ -20,6 +20,7 @@ import { Status } from 'src/common/enums/status.enum';
 import { UsersService } from '../users/users.service';
 import { CompanyRole } from 'src/common/enums/company-role.enum';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
+import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.service';
 
 @Injectable()
 export class CompaniesService {
@@ -32,6 +33,7 @@ export class CompaniesService {
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
     private readonly companyMembersService: CompanyMembersService,
+    private readonly quizAttemptsService: QuizAttemptsService,
     private readonly dataSource: DataSource,
     @Inject(CACHE_MANAGER)
     private readonly cache: Cache,
@@ -45,26 +47,6 @@ export class CompaniesService {
   }
 
   async findOneById(id: number, userId: number): Promise<Company | null> {
-    const cacheKey = `company:${id}`;
-
-    const cachedCompany = await this.cache.get<Company>(cacheKey);
-
-    // ********************** rework ************************
-    if (cachedCompany) {
-      if (!cachedCompany.visible) {
-        const companyMember =
-          await this.companyMembersService.findCompanyMember(id, userId);
-
-        if (!companyMember) {
-          if (userId !== cachedCompany.ownerId)
-            throw new NotFoundException('Company not found');
-        }
-
-        return cachedCompany;
-      }
-    }
-    // *********************** rework *************************
-
     const company = await this.companyRepository.findOneById(id);
 
     if (!company) {
@@ -108,6 +90,10 @@ export class CompaniesService {
     }
 
     return this.companyMembersService.findCompanyAdmins(id, paginationDto);
+  }
+
+  async findAllCompanyAttemptsToExport(companyId: number) {
+    return this.quizAttemptsService.findAllCompanyAttemptsToExport(companyId);
   }
 
   async findRequests(id: number, paginationDto: PaginationDto) {

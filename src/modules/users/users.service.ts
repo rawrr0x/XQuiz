@@ -23,6 +23,7 @@ import { DataSource } from 'typeorm';
 import { RequestService } from '../requests/request.service';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
+import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.service';
 
 @Injectable()
 export class UsersService {
@@ -35,6 +36,7 @@ export class UsersService {
     @Inject(forwardRef(() => CompaniesService))
     private readonly companiesService: CompaniesService,
     private readonly companyMembersService: CompanyMembersService,
+    private readonly quizAttemptsService: QuizAttemptsService,
     private readonly dataSource: DataSource,
     @Inject(CACHE_MANAGER)
     private readonly cache: Cache,
@@ -47,19 +49,10 @@ export class UsersService {
   }
 
   async findById(id: number): Promise<User | null> {
-    const cacheKey = `user:${id}`;
-
-    const cachedUser = await this.cache.get<User>(cacheKey);
-    if (cachedUser) {
-      return cachedUser;
-    }
-
     const res = await this.userRepository.findOneById(id);
     if (!res) {
       throw new NotFoundException();
     }
-
-    await this.cache.set(cacheKey, res);
 
     Logger.log(`GET:/users/${id} -> user with ID:${id} have been received`);
     return res;
@@ -95,6 +88,10 @@ export class UsersService {
     }
 
     return this.companiesService.findUserCompanies(id, paginationDto);
+  }
+
+  async findAllUserAttemptsToExport(userId: number) {
+    return this.quizAttemptsService.findAllUserAttemptsToExport(userId);
   }
 
   async createRequest(
@@ -177,8 +174,6 @@ export class UsersService {
 
     const createdUser = await this.userRepository.create(email, name, hash);
 
-    await this.cache.set(`user:${createdUser.id}`, createdUser);
-
     Logger.log('POST:/users -> user have been created');
     return createdUser;
   }
@@ -188,15 +183,10 @@ export class UsersService {
       dto.password = await bcrypt.hash(dto.password, HASH_SALT);
     }
 
-    const cacheKey = `user:${id}`;
-    await this.cache.del(cacheKey);
-
     const res = await this.userRepository.update(id, dto);
     if (!res) {
       throw new NotFoundException();
     }
-
-    await this.cache.set(cacheKey, res);
 
     Logger.log(`UPDATE:/users -> user with ID:${id} have been updated`);
     return res;
@@ -213,15 +203,6 @@ export class UsersService {
       rightAnswers,
     );
 
-    const cacheKey = `user:${userId}`;
-
-    const cachedUser = await this.cache.get(cacheKey);
-    if (cachedUser) {
-      await this.cache.del(cacheKey);
-    }
-
-    await this.cache.set(cacheKey, user);
-
     return user;
   }
 
@@ -234,9 +215,6 @@ export class UsersService {
         HttpStatus.NOT_FOUND,
       );
     }
-
-    const cacheKey = `user:${id}`;
-    await this.cache.del(cacheKey);
 
     Logger.log(`DELETE:/users -> user with ID:${id} have been deleted`);
     return this.userRepository.delete(id);
