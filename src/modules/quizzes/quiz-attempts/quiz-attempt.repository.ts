@@ -15,6 +15,30 @@ export class QuizAttemptRepository extends BaseRepository<QuizAttempt> {
     super(quizAttemptRepository);
   }
 
+  async findAllUserAttemptsToExport(userId: number) {
+    const attempts = await this.repository.find({
+      where: { member: { userId } },
+    });
+
+    return attempts;
+  }
+
+  async findAllCompanyAttemptsToExport(companyId: number) {
+    const attempts = await this.repository.find({
+      where: { quiz: { companyId } },
+    });
+
+    return attempts;
+  }
+
+  async findAllQuizAttemptsToExport(quizId: number) {
+    const attempts = await this.repository.find({
+      where: { quizId },
+    });
+
+    return attempts;
+  }
+
   async findQuizAttempts(
     memberId: number,
     quizId: number,

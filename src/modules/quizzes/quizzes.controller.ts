@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -27,6 +28,8 @@ import { UpdateQuizRequestDto } from './dto/update-quiz-request.dto';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { User } from '../users/user.entity';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
+import type { Response } from 'express';
+import { Parser } from 'json2csv';
 
 @ApiTags('quizzes')
 @UseGuards(JwtAuthGuard)
@@ -86,6 +89,59 @@ export class QuizzesController {
     @CurrentUser() user: User,
   ) {
     return this.quizzesService.submitQuiz(user.id, submitQuizDto);
+  }
+
+  @ApiOperation({ summary: 'Export all quiz attempts in CSV file' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'id', description: 'ID of quiz you want to get' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client received CSV file with all attempts',
+  })
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/export/json/:id')
+  async getAllQuizAttemptsJSON(
+    @Param('companyId', ParseIntPipe) companyId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const attempts = await this.quizzesService.findAllQuizAttemptsToExport(id);
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=quiz-attempts.json',
+    );
+
+    res.json(attempts);
+  }
+
+  @ApiOperation({ summary: 'Export all quiz attempts in JSON file' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
+  @ApiParam({ name: 'id', description: 'ID of quiz you want to get' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client received JSON file with all attempts',
+  })
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/export/csv/:id')
+  async getAllQuizAttemptsCSV(
+    @Param('companyId', ParseIntPipe) companyId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const attempts = await this.quizzesService.findAllQuizAttemptsToExport(id);
+
+    const parser = new Parser();
+    const csv = parser.parse(attempts);
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=quiz-attempts.csv',
+    );
+
+    res.send(csv);
   }
 
   @ApiOperation({ summary: 'Update quiz' })

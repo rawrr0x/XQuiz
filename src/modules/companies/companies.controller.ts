@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -29,6 +30,8 @@ import { UpdateCompanyDto } from './dto/update-company.dto';
 import { CreateInviteDto } from '../invites/dto/create-invite.dto';
 import { OwnerGuard } from './guards/owner.guard';
 import { Invite } from '../invites/invite.entity';
+import type { Response } from 'express';
+import { Parser } from 'json2csv';
 
 @ApiTags('companies')
 @UseGuards(JwtAuthGuard)
@@ -152,6 +155,57 @@ export class CompaniesController {
     @Query() paginationDto: PaginationDto,
   ) {
     return this.companiesService.findAdmins(id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Export all company members attempts in JSON file' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client received JSON file with all attempts',
+  })
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/export/json')
+  async getAllAttemptsJSON(
+    @Param('companyId', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const attempts =
+      await this.companiesService.findAllCompanyAttemptsToExport(id);
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=quiz-attempts.json',
+    );
+
+    res.json(attempts);
+  }
+
+  @ApiOperation({ summary: 'Export all company members attempts in CSV file' })
+  @ApiParam({ name: 'companyId', description: 'ID of company you want to get' })
+  @ApiResponse({
+    status: 200,
+    description: 'Client received CSV file with all attempts',
+  })
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/export/csv')
+  async getAllAttemptsCSV(
+    @Param('companyId', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const attempts =
+      await this.companiesService.findAllCompanyAttemptsToExport(id);
+
+    const parser = new Parser();
+    const csv = parser.parse(attempts);
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=quiz-attempts.csv',
+    );
+
+    res.send(csv);
   }
 
   @ApiOperation({ summary: 'Get all company invites' })
