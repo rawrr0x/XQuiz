@@ -22,6 +22,7 @@ import { Status } from 'src/common/enums/status.enum';
 import { DataSource } from 'typeorm';
 import { RequestService } from '../requests/request.service';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
+import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 
 @Injectable()
 export class UsersService {
@@ -35,6 +36,8 @@ export class UsersService {
     private readonly companiesService: CompaniesService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly dataSource: DataSource,
+    @Inject(CACHE_MANAGER)
+    private readonly cache: Cache,
   ) {}
   async findAll(
     paginationDto: PaginationDto,
@@ -44,10 +47,20 @@ export class UsersService {
   }
 
   async findById(id: number): Promise<User | null> {
+    const cacheKey = `user:${id}`;
+
+    const cachedUser = await this.cache.get<User>(cacheKey);
+    if (cachedUser) {
+      return cachedUser;
+    }
+
     const res = await this.userRepository.findOneById(id);
     if (!res) {
       throw new NotFoundException();
     }
+
+    await this.cache.set(cacheKey, res);
+
     Logger.log(`GET:/users/${id} -> user with ID:${id} have been received`);
     return res;
   }
@@ -162,8 +175,12 @@ export class UsersService {
 
     const hash = await bcrypt.hash(password, HASH_SALT);
 
+    const createdUser = await this.userRepository.create(email, name, hash);
+
+    await this.cache.set(`user:${createdUser.id}`, createdUser);
+
     Logger.log('POST:/users -> user have been created');
-    return this.userRepository.create(email, name, hash);
+    return createdUser;
   }
 
   async update(id: number, dto: UpdateUserDto): Promise<User | null> {
@@ -171,10 +188,15 @@ export class UsersService {
       dto.password = await bcrypt.hash(dto.password, HASH_SALT);
     }
 
+    const cacheKey = `user:${id}`;
+    await this.cache.del(cacheKey);
+
     const res = await this.userRepository.update(id, dto);
     if (!res) {
       throw new NotFoundException();
     }
+
+    await this.cache.set(cacheKey, res);
 
     Logger.log(`UPDATE:/users -> user with ID:${id} have been updated`);
     return res;
@@ -185,11 +207,22 @@ export class UsersService {
     answers: number,
     rightAnswers: number,
   ) {
-    return this.userRepository.updateUserOverallScore(
+    const user = await this.userRepository.updateUserOverallScore(
       userId,
       answers,
       rightAnswers,
     );
+
+    const cacheKey = `user:${userId}`;
+
+    const cachedUser = await this.cache.get(cacheKey);
+    if (cachedUser) {
+      await this.cache.del(cacheKey);
+    }
+
+    await this.cache.set(cacheKey, user);
+
+    return user;
   }
 
   async delete(id: number, email: string): Promise<void> {
@@ -201,6 +234,9 @@ export class UsersService {
         HttpStatus.NOT_FOUND,
       );
     }
+
+    const cacheKey = `user:${id}`;
+    await this.cache.del(cacheKey);
 
     Logger.log(`DELETE:/users -> user with ID:${id} have been deleted`);
     return this.userRepository.delete(id);

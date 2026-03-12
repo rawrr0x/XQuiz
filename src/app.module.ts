@@ -6,6 +6,7 @@ import { UsersModule } from './modules/users/users.module';
 import { DatabaseModule } from './db/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CompaniesModule } from './modules/companies/companies.module';
+import { RedisModule } from './db/redis/redis.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { CompaniesModule } from './modules/companies/companies.module';
       envFilePath: '.env',
       isGlobal: true,
     }),
+    RedisModule,
     DatabaseModule,
     UsersModule,
     AuthModule,
