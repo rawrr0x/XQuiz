@@ -2,12 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { BaseRepository } from 'src/common/base.repository';
 import { CompanyMember } from './company-member.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { Pagination } from 'src/common/utils/pagination/pagination.util';
 import { MemberReturn } from 'src/common/interfaces/member-return.interface';
 import { Company } from '../companies/company.entity';
 import { CompanyRole } from 'src/common/enums/company-role.enum';
+import { MemberAnalytics } from 'src/common/interfaces/member-analytics.interface';
 
 @Injectable()
 export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
@@ -33,11 +34,33 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
     return pagination.result(total, correctData);
   }
 
-  async findCompanyMembers(companyId: number, paginationDto: PaginationDto) {
-    const pagination = new Pagination<MemberReturn>(paginationDto);
-
+  async findCompanyMembers(companyId: number, limit: number, offset: number) {
     const [data, total] = await this.repository.findAndCount({
       where: { companyId },
+      relations: ['user', 'attempts'],
+      take: limit,
+      skip: offset,
+    });
+
+    return {
+      data,
+      total,
+    };
+  }
+
+  async findMembersAnalyticsByCompany(
+    companyId: number,
+    dateStart: Date,
+    dateEnd: Date,
+    paginationDto: PaginationDto,
+  ) {
+    const pagination = new Pagination<MemberAnalytics>(paginationDto);
+
+    const [data, total] = await this.repository.findAndCount({
+      where: {
+        companyId,
+        updatedAt: Between(dateStart, dateEnd),
+      },
       relations: ['user'],
       take: Number(pagination.limit),
       skip: Number(pagination.offset()),
@@ -46,11 +69,10 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
     const correctData = data.map(
       (member) =>
         ({
-          id: member.user.id,
-          role: member.companyRole,
+          memberId: member.id,
           email: member.user.email,
-          name: member.user.name,
-        }) as MemberReturn,
+          averageScore: member.averageScore,
+        }) as MemberAnalytics,
     );
 
     return pagination.result(total, correctData);

@@ -32,6 +32,8 @@ import { OwnerGuard } from './guards/owner.guard';
 import { Invite } from '../invites/invite.entity';
 import type { Response } from 'express';
 import { Parser } from 'json2csv';
+import { Period } from 'src/common/enums/period.enum';
+import { AnalyticsQueryDto } from './dto/analytics-query.dto';
 
 @ApiTags('companies')
 @UseGuards(JwtAuthGuard)
@@ -40,7 +42,10 @@ export class CompaniesController {
   constructor(private readonly companiesService: CompaniesService) {}
 
   @ApiOperation({ summary: 'Get all companies' })
-  @ApiQuery({ type: PaginationDto })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
   @ApiResponse({ status: 200, type: Company })
   @Get()
   async getAll(
@@ -81,6 +86,37 @@ export class CompaniesController {
     @Query() paginationDto: PaginationDto,
   ) {
     return this.companiesService.findMembers(id, paginationDto);
+  }
+
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/members/completions/last')
+  async getMembersLastCompletions(
+    @Param('companyId', ParseIntPipe) companyId: number,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.companiesService.findMembersLastCompletions(
+      companyId,
+      paginationDto,
+    );
+  }
+
+  @ApiOperation({ summary: 'Get member average scores by period' })
+  @ApiQuery({
+    name: 'per_days',
+    description: 'Period of completions',
+    example: 7,
+  })
+  @ApiResponse({ status: 200, description: 'Member average scores by period' })
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/members/:memberId/scores')
+  async getMemberAverageScoresByQuizzes(
+    @Param('memberId', ParseIntPipe) memberId: number,
+    @Query('per_days', ParseIntPipe) per_days: Period,
+  ) {
+    return this.companiesService.findMemberQuizAnalyticsByPeriod(
+      memberId,
+      per_days,
+    );
   }
 
   @ApiOperation({ summary: 'Delete member from company' })
@@ -139,6 +175,29 @@ export class CompaniesController {
     @Param('memberId', ParseIntPipe) memberId: number,
   ) {
     return this.companiesService.removeAdminRole(id, memberId);
+  }
+
+  @ApiOperation({ summary: 'Get members average score in company by period' })
+  @ApiQuery({
+    type: AnalyticsQueryDto,
+    description: 'Period of completions and optional data for pagination',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Members average score in company by period',
+  })
+  @UseGuards(OwnerGuard)
+  @Get(':companyId/members/analytics')
+  async getMembersAnalytics(
+    @Param('companyId', ParseIntPipe) companyId: number,
+    @Query() analyticsQueryDto: AnalyticsQueryDto,
+  ) {
+    const { per_days, ...paginationDto } = analyticsQueryDto;
+    return this.companiesService.findMembersAnalyticsByPeriod(
+      companyId,
+      per_days,
+      paginationDto,
+    );
   }
 
   @ApiOperation({ summary: 'Get all company admins' })

@@ -21,6 +21,8 @@ import { UsersService } from '../users/users.service';
 import { CompanyRole } from 'src/common/enums/company-role.enum';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.service';
+import { QuizzesService } from '../quizzes/quizzes.service';
+import { Period } from 'src/common/enums/period.enum';
 
 @Injectable()
 export class CompaniesService {
@@ -32,6 +34,8 @@ export class CompaniesService {
     private readonly requestService: RequestService,
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
+    @Inject(forwardRef(() => QuizzesService))
+    private readonly quizzesService: QuizzesService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly quizAttemptsService: QuizAttemptsService,
     private readonly dataSource: DataSource,
@@ -80,6 +84,35 @@ export class CompaniesService {
     }
 
     return this.companyMembersService.findCompanyMembers(id, paginationDto);
+  }
+
+  async findMemberQuizAnalyticsByPeriod(memberId: number, period: Period) {
+    return this.quizzesService.findMemberAverageScoresByPeriod(
+      memberId,
+      period,
+    );
+  }
+
+  async findMembersAnalyticsByPeriod(
+    companyId: number,
+    period: Period,
+    paginationDto: PaginationDto,
+  ) {
+    return this.companyMembersService.findMembersAnalyticsByCompany(
+      companyId,
+      period,
+      paginationDto,
+    );
+  }
+
+  async findMembersLastCompletions(
+    companyId: number,
+    paginationDto: PaginationDto,
+  ) {
+    return this.companyMembersService.findMembersLastCompletions(
+      companyId,
+      paginationDto,
+    );
   }
 
   async findAdmins(id: number, paginationDto: PaginationDto) {

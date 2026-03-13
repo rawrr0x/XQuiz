@@ -18,6 +18,7 @@ export class QuizAttemptRepository extends BaseRepository<QuizAttempt> {
   async findAllUserAttemptsToExport(userId: number) {
     const attempts = await this.repository.find({
       where: { member: { userId } },
+      relations: ['member'],
     });
 
     return attempts;

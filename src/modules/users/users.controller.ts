@@ -32,6 +32,7 @@ import { Company } from '../companies/company.entity';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
 import type { Response } from 'express';
 import { Parser } from 'json2csv';
+import { Period } from 'src/common/enums/period.enum';
 
 @ApiTags('users')
 @Controller('users')
@@ -58,6 +59,49 @@ export class UsersController {
   @Get('me')
   async getUserInfo(@CurrentUser() user: User) {
     return user;
+  }
+
+  @ApiOperation({ summary: 'Get user average scores by period' })
+  @ApiQuery({
+    name: 'per_days',
+    description: 'Period of completions',
+    example: 7,
+  })
+  @ApiResponse({ status: 200, description: 'User average scores by period' })
+  @UseGuards(JwtAuthGuard)
+  @Get('scores')
+  async getUserAverageScoresByQuizzes(
+    @CurrentUser() user: User,
+    @Query('per_days') per_days: Period,
+  ) {
+    return this.userService.findUserQuizAnalyticsByPeriod(user.id, per_days);
+  }
+
+  @ApiOperation({ summary: 'Get user last completions' })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'List of quizzes and their last completion time',
+  })
+  @UseGuards(JwtAuthGuard)
+  @Get('completions/last')
+  async getUserLastCompletions(
+    @CurrentUser() user: User,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.userService.findUserLastCompletions(user.id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Get user overall score' })
+  @ApiParam({ name: 'id', description: 'ID of user' })
+  @ApiResponse({ status: 200, description: 'User overall score' })
+  @UseGuards(JwtAuthGuard)
+  @Get(':id/overall')
+  async getUserOverallScore(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.findUserOverallScore(id);
   }
 
   @ApiOperation({ summary: 'Get user invites from companies' })
