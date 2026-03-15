@@ -7,6 +7,7 @@ import { DatabaseModule } from './db/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CompaniesModule } from './modules/companies/companies.module';
 import { RedisModule } from './db/redis/redis.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RedisModule } from './db/redis/redis.module';
     UsersModule,
     AuthModule,
     CompaniesModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

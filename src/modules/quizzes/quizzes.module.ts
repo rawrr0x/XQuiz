@@ -11,6 +11,7 @@ import { CompaniesModule } from '../companies/companies.module';
 import { UsersModule } from '../users/users.module';
 import { CompanyMembersModule } from '../company-members/company-members.module';
 import { QuizAttemptsModule } from './quiz-attempts/quiz-attempts.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { QuizAttemptsModule } from './quiz-attempts/quiz-attempts.module';
     forwardRef(() => UsersModule),
     forwardRef(() => CompanyMembersModule),
     QuizAttemptsModule,
+    NotificationsModule,
   ],
   controllers: [QuizzesController],
   providers: [QuizRepository, QuizzesService],

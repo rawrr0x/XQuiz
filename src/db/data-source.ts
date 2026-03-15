@@ -8,7 +8,7 @@ export const dataSource = new DataSource({
   username: process.env.POSTGRES_USER,
   password: String(process.env.POSTGRES_PASSWORD),
   database: process.env.POSTGRES_DB,
-  entities: [__dirname + '../modules/**/*{.js,.ts}'],
+  entities: [__dirname + '/../modules/**/*.entity{.js,.ts}'],
   migrations: [__dirname + '/migrations/**/*{.js,.ts}'],
   logging: true,
 });

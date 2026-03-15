@@ -85,6 +85,10 @@ export class CompanyMembersService {
     );
   }
 
+  async findAllUserMemberships(userId: number) {
+    return this.companyMemberRepository.findAllUserMemberships(userId);
+  }
+
   async findCompanyAdmins(companyId: number, paginationDto: PaginationDto) {
     return this.companyMemberRepository.findCompanyAdmins(
       companyId,
