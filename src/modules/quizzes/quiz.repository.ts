@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../common/base.repository';
 import { Quiz } from './quiz.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { CreateQuizDto } from './dto/create-quiz.dto';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { Pagination } from 'src/common/utils/pagination/pagination.util';
@@ -31,6 +31,60 @@ export class QuizRepository extends BaseRepository<Quiz> {
       relations: ['questions', 'questions.answers'],
     });
     return quiz;
+  }
+
+  async findUserQuizzesByPeriod(
+    userId: number,
+    dateStart: Date,
+    dateEnd: Date,
+  ) {
+    const quizzes = await this.repository.find({
+      where: {
+        attempts: {
+          member: { userId },
+          createdAt: Between(dateStart, dateEnd),
+        },
+      },
+      relations: ['attempts', 'attempts.member'],
+    });
+
+    return quizzes;
+  }
+
+  async findMemberQuizzesByPeriod(
+    memberId: number,
+    dateStart: Date,
+    dateEnd: Date,
+  ) {
+    const quizzes = await this.repository.find({
+      where: {
+        attempts: {
+          memberId,
+          createdAt: Between(dateStart, dateEnd),
+        },
+      },
+      relations: ['attempts'],
+    });
+
+    return quizzes;
+  }
+
+  async findUserQuizzes(userId: number, limit: number, offset: number) {
+    const [data, total] = await this.repository.findAndCount({
+      where: {
+        attempts: {
+          member: { userId },
+        },
+      },
+      relations: ['attempts', 'attempts.member'],
+      take: limit,
+      skip: offset,
+    });
+
+    return {
+      data,
+      total,
+    };
   }
 
   async create(companyId: number, dto: CreateQuizDto) {

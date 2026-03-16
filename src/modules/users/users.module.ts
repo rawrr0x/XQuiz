@@ -10,6 +10,7 @@ import { InviteModule } from '../invites/invite.module';
 import { CompanyMembersModule } from '../company-members/company-members.module';
 import { RequestModule } from '../requests/request.module';
 import { QuizAttemptsModule } from '../quizzes/quiz-attempts/quiz-attempts.module';
+import { QuizzesModule } from '../quizzes/quizzes.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { QuizAttemptsModule } from '../quizzes/quiz-attempts/quiz-attempts.modul
     forwardRef(() => RequestModule),
     CompanyMembersModule,
     QuizAttemptsModule,
+    forwardRef(() => QuizzesModule),
   ],
   controllers: [UsersController],
   providers: [UserRepository, UsersService],

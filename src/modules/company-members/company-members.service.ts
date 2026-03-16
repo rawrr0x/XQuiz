@@ -1,26 +1,79 @@
-import {
-  ConflictException,
-  forwardRef,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { CompanyMemberRepository } from './company-member.repository';
-import { CompaniesService } from '../companies/companies.service';
 import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
 import { CompanyMember } from './company-member.entity';
 import { CompanyRole } from 'src/common/enums/company-role.enum';
+import { Period } from 'src/common/enums/period.enum';
+import { calculatePeriod } from 'src/common/utils/calculate-period.util';
+import { Pagination } from 'src/common/utils/pagination/pagination.util';
+import { MemberReturn } from 'src/common/interfaces/member-return.interface';
+import { MemberLastCompletion } from 'src/common/interfaces/member-last-completion.interface';
 
 @Injectable()
 export class CompanyMembersService {
   constructor(
     private readonly companyMemberRepository: CompanyMemberRepository,
-    @Inject(forwardRef(() => CompaniesService))
-    private readonly companiesService: CompaniesService,
   ) {}
 
   async findCompanyMembers(companyId: number, paginationDto: PaginationDto) {
-    return this.companyMemberRepository.findCompanyMembers(
+    const pagination = new Pagination<MemberReturn>(paginationDto);
+
+    const { data, total } =
+      await this.companyMemberRepository.findCompanyMembers(
+        companyId,
+        pagination.limit,
+        pagination.offset(),
+      );
+
+    const correctData = data.map(
+      (member) =>
+        ({
+          id: member.id,
+          role: member.companyRole,
+          userId: member.user.id,
+          email: member.user.email,
+          name: member.user.name,
+        }) as MemberReturn,
+    );
+
+    return pagination.result(total, correctData);
+  }
+
+  async findMembersLastCompletions(
+    companyId: number,
+    paginationDto: PaginationDto,
+  ) {
+    const pagination = new Pagination<MemberLastCompletion>(paginationDto);
+
+    const { data, total } =
+      await this.companyMemberRepository.findCompanyMembers(
+        companyId,
+        pagination.limit,
+        pagination.offset(),
+      );
+
+    const membersLastCompletions = data.map(
+      (member) =>
+        ({
+          memberId: member.id,
+          email: member.user.email,
+          completedAt: member.attempts[member.attempts.length - 1].createdAt,
+        }) as MemberLastCompletion,
+    );
+
+    return pagination.result(total, membersLastCompletions);
+  }
+
+  async findMembersAnalyticsByCompany(
+    companyId: number,
+    period: Period,
+    paginationDto: PaginationDto,
+  ) {
+    const { dateStart, dateEnd } = calculatePeriod(period);
+    return this.companyMemberRepository.findMembersAnalyticsByCompany(
       companyId,
+      dateStart,
+      dateEnd,
       paginationDto,
     );
   }

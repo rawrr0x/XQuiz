@@ -22,8 +22,9 @@ import { Status } from 'src/common/enums/status.enum';
 import { DataSource } from 'typeorm';
 import { RequestService } from '../requests/request.service';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
-import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.service';
+import { Period } from 'src/common/enums/period.enum';
+import { QuizzesService } from '../quizzes/quizzes.service';
 
 @Injectable()
 export class UsersService {
@@ -35,11 +36,11 @@ export class UsersService {
     private readonly requestService: RequestService,
     @Inject(forwardRef(() => CompaniesService))
     private readonly companiesService: CompaniesService,
+    @Inject(forwardRef(() => QuizzesService))
+    private readonly quizzesService: QuizzesService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly quizAttemptsService: QuizAttemptsService,
     private readonly dataSource: DataSource,
-    @Inject(CACHE_MANAGER)
-    private readonly cache: Cache,
   ) {}
   async findAll(
     paginationDto: PaginationDto,
@@ -88,6 +89,24 @@ export class UsersService {
     }
 
     return this.companiesService.findUserCompanies(id, paginationDto);
+  }
+
+  async findUserOverallScore(userId: number) {
+    const user = await this.userRepository.findOneById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user.overallScore;
+  }
+
+  async findUserQuizAnalyticsByPeriod(userId: number, period: Period) {
+    return this.quizzesService.findUserAverageScoresByPeriod(userId, period);
+  }
+
+  async findUserLastCompletions(userId: number, paginationDto: PaginationDto) {
+    return this.quizzesService.findUserLastCompletions(userId, paginationDto);
   }
 
   async findAllUserAttemptsToExport(userId: number) {

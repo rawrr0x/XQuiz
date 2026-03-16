@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  forwardRef,
   Inject,
   Injectable,
   NotFoundException,
@@ -19,6 +20,11 @@ import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { QuizAttemptsService } from './quiz-attempts/quiz-attempts.service';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 import { CachedQuizAttempt } from 'src/common/interfaces/cached-quiz-attempt.interface';
+import { Period } from 'src/common/enums/period.enum';
+import { QuizAnalytics } from 'src/common/interfaces/quiz-analytics.interface';
+import { Pagination } from 'src/common/utils/pagination/pagination.util';
+import { LastCompletion } from 'src/common/interfaces/last-completion.interface';
+import { calculatePeriod } from 'src/common/utils/calculate-period.util';
 
 @Injectable()
 export class QuizzesService {
@@ -27,7 +33,9 @@ export class QuizzesService {
     private readonly quizRepository: QuizRepository,
     private readonly questionsService: QuestionsService,
     private readonly answersService: AnswersService,
+    @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
+    @Inject(forwardRef(() => CompaniesService))
     private readonly companiesService: CompaniesService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly quizAttemptsService: QuizAttemptsService,
@@ -35,12 +43,88 @@ export class QuizzesService {
     private readonly cache: Cache,
   ) {}
 
+  calculateQuizAnalytics(quizzes: Quiz[]) {
+    const quizzesAnalytics: QuizAnalytics[] = [];
+
+    quizzes.forEach((quiz) => {
+      let score = 0;
+      let averageScore = 0;
+
+      quiz.attempts.forEach((attempt) => (score += attempt.score));
+
+      averageScore = score / quiz.attempts.length;
+
+      const quizAnalytics: QuizAnalytics = {
+        quizTitle: quiz.title,
+        averageScore,
+      };
+
+      quizzesAnalytics.push(quizAnalytics);
+    });
+
+    return quizzesAnalytics;
+  }
+
   async findCompanyQuizzes(companyId: number, paginationDto: PaginationDto) {
     return this.quizRepository.findCompanyQuizzes(companyId, paginationDto);
   }
 
   async findAllQuizAttemptsToExport(quizId: number) {
     return this.quizAttemptsService.findAllQuizAttemptsToExport(quizId);
+  }
+
+  async findMemberAverageScoresByPeriod(memberId: number, period: Period) {
+    const { dateStart, dateEnd } = calculatePeriod(period);
+
+    const quizzes = await this.quizRepository.findMemberQuizzesByPeriod(
+      memberId,
+      dateStart,
+      dateEnd,
+    );
+
+    const quizzesAnalytics: QuizAnalytics[] =
+      this.calculateQuizAnalytics(quizzes);
+
+    return quizzesAnalytics;
+  }
+
+  async findUserAverageScoresByPeriod(userId: number, period: Period) {
+    const { dateStart, dateEnd } = calculatePeriod(period);
+
+    const quizzes = await this.quizRepository.findUserQuizzesByPeriod(
+      userId,
+      dateStart,
+      dateEnd,
+    );
+
+    const quizzesAnalytics: QuizAnalytics[] =
+      this.calculateQuizAnalytics(quizzes);
+
+    return quizzesAnalytics;
+  }
+
+  async findUserLastCompletions(userId: number, paginationDto: PaginationDto) {
+    const pagination = new Pagination<LastCompletion>(paginationDto);
+
+    const paginatedQuizzes = await this.quizRepository.findUserQuizzes(
+      userId,
+      pagination.limit,
+      pagination.offset(),
+    );
+
+    const lastCompletions: LastCompletion[] = [];
+
+    paginatedQuizzes.data.forEach((quiz) => {
+      const lastCompletion: LastCompletion = {
+        quizTitle: quiz.title,
+        lastScore: quiz.attempts[quiz.attempts.length - 1].score,
+        completedAt: quiz.attempts[quiz.attempts.length - 1].createdAt,
+      };
+
+      lastCompletions.push(lastCompletion);
+    });
+
+    return pagination.result(paginatedQuizzes.total, lastCompletions);
   }
 
   async checkData(userId: number, quizId: number) {
