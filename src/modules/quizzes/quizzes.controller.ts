@@ -60,8 +60,9 @@ export class QuizzesController {
   async create(
     @Param('companyId', ParseIntPipe) companyId: number,
     @Body() createQuizDto: CreateQuizRequestDto,
+    @CurrentUser() user: User,
   ) {
-    return this.quizzesService.create(companyId, createQuizDto);
+    return this.quizzesService.create(companyId, createQuizDto, user.id);
   }
 
   @ApiOperation({ summary: 'Start quiz' })

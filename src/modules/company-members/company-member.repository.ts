@@ -34,6 +34,14 @@ export class CompanyMemberRepository extends BaseRepository<CompanyMember> {
     return pagination.result(total, correctData);
   }
 
+  async findAllUserMemberships(userId: number) {
+    const memberships = await this.repository.find({
+      where: { userId },
+    });
+
+    return memberships;
+  }
+
   async findCompanyMembers(companyId: number, limit: number, offset: number) {
     const [data, total] = await this.repository.findAndCount({
       where: { companyId },

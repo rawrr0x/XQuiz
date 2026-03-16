@@ -25,6 +25,7 @@ import { QuizAnalytics } from 'src/common/interfaces/quiz-analytics.interface';
 import { Pagination } from 'src/common/utils/pagination/pagination.util';
 import { LastCompletion } from 'src/common/interfaces/last-completion.interface';
 import { calculatePeriod } from 'src/common/utils/calculate-period.util';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class QuizzesService {
@@ -38,6 +39,7 @@ export class QuizzesService {
     @Inject(forwardRef(() => CompaniesService))
     private readonly companiesService: CompaniesService,
     private readonly companyMembersService: CompanyMembersService,
+    private readonly notificationsService: NotificationsService,
     private readonly quizAttemptsService: QuizAttemptsService,
     @Inject(CACHE_MANAGER)
     private readonly cache: Cache,
@@ -285,8 +287,17 @@ export class QuizzesService {
     });
   }
 
-  async create(companyId: number, dto: CreateQuizRequestDto) {
+  async create(companyId: number, dto: CreateQuizRequestDto, userId: number) {
     return this.dataSource.transaction(async (manager) => {
+      const company = await this.companiesService.findOneById(
+        companyId,
+        userId,
+      );
+
+      if (!company) {
+        throw new NotFoundException('Company not found');
+      }
+
       const { title, description, completionFrequency } = dto;
       const quiz = await this.quizRepository.create(companyId, {
         title,
@@ -317,6 +328,16 @@ export class QuizzesService {
         where: { id: quiz.id },
         relations: ['questions', 'questions.answers'],
       });
+
+      await this.notificationsService.create(
+        company.ownerId,
+        `${createdQuiz?.title} have been created`,
+      );
+
+      await this.notificationsService.sendNotificationToCompany(
+        company.id,
+        `${company.name} have new quizzes`,
+      );
 
       return createdQuiz;
     });

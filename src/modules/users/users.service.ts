@@ -25,6 +25,7 @@ import { CreateRequestDto } from '../requests/dto/create-request.dto';
 import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.service';
 import { Period } from 'src/common/enums/period.enum';
 import { QuizzesService } from '../quizzes/quizzes.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class UsersService {
@@ -38,6 +39,8 @@ export class UsersService {
     private readonly companiesService: CompaniesService,
     @Inject(forwardRef(() => QuizzesService))
     private readonly quizzesService: QuizzesService,
+    @Inject(forwardRef(() => NotificationsService))
+    private readonly notificationsService: NotificationsService,
     private readonly companyMembersService: CompanyMembersService,
     private readonly quizAttemptsService: QuizAttemptsService,
     private readonly dataSource: DataSource,
@@ -81,6 +84,10 @@ export class UsersService {
     return this.companyMembersService.findUserMemberships(id, paginationDto);
   }
 
+  async findAllUserMemberships(userId: number) {
+    return this.companyMembersService.findAllUserMemberships(userId);
+  }
+
   async findOwnCompanies(id: number, paginationDto: PaginationDto) {
     const user = await this.userRepository.findOneById(id);
 
@@ -111,6 +118,34 @@ export class UsersService {
 
   async findAllUserAttemptsToExport(userId: number) {
     return this.quizAttemptsService.findAllUserAttemptsToExport(userId);
+  }
+
+  async findUserNotification(userId: number, notificationId: number) {
+    const notification = await this.notificationsService.findUserNotification(
+      notificationId,
+      userId,
+    );
+
+    if (!notification) {
+      throw new NotFoundException('Notification not found');
+    }
+
+    if (!notification.isRead) {
+      return this.notificationsService.markAsRead(notificationId);
+    }
+
+    return notification;
+  }
+
+  async findUserNotifications(userId: number, paginationDto: PaginationDto) {
+    return this.notificationsService.findUserNotifications(
+      userId,
+      paginationDto,
+    );
+  }
+
+  async markNotificationAsRead(notificationId: number) {
+    return this.notificationsService.markAsRead(notificationId);
   }
 
   async createRequest(

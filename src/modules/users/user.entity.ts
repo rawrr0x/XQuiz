@@ -5,6 +5,7 @@ import { Company } from '../companies/company.entity';
 import { CompanyMember } from '../company-members/company-member.entity';
 import { Invite } from '../invites/invite.entity';
 import { Request } from '../requests/request.entity';
+import { Notification } from '../notifications/notification.entity';
 
 @Entity('users')
 export class User extends BaseEntity {
@@ -44,6 +45,9 @@ export class User extends BaseEntity {
 
   @OneToMany(() => Request, (request) => request.user)
   requests: Request[];
+
+  @OneToMany(() => Notification, (notification) => notification.user)
+  notifications: Notification[];
 
   @Column({ nullable: true })
   password: string;

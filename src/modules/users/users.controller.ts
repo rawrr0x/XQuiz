@@ -33,6 +33,7 @@ import { CreateRequestDto } from '../requests/dto/create-request.dto';
 import type { Response } from 'express';
 import { Parser } from 'json2csv';
 import { Period } from 'src/common/enums/period.enum';
+import { Notification } from '../notifications/notification.entity';
 
 @ApiTags('users')
 @Controller('users')
@@ -264,6 +265,50 @@ export class UsersController {
     );
 
     res.send(csv);
+  }
+
+  @ApiOperation({ summary: 'Get all user notifications' })
+  @ApiQuery({
+    type: PaginationDto,
+    description: 'Optional data for pagination',
+  })
+  @ApiResponse({ status: 200, description: 'User notifications' })
+  @UseGuards(JwtAuthGuard)
+  @Get('notifications')
+  async getUserNotifications(
+    @CurrentUser() user: User,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.userService.findUserNotifications(user.id, paginationDto);
+  }
+
+  @ApiOperation({ summary: 'Get one notification' })
+  @ApiParam({
+    name: 'notificationId',
+    description: 'ID of notification you want to get',
+  })
+  @ApiResponse({ status: 200, type: Notification })
+  @UseGuards(JwtAuthGuard)
+  @Get('notifications/:notificationId')
+  async getUserNotification(
+    @CurrentUser() user: User,
+    @Param('notificationId', ParseIntPipe) notificationId: number,
+  ) {
+    return this.userService.findUserNotification(user.id, notificationId);
+  }
+
+  @ApiOperation({ summary: 'Get one notification' })
+  @ApiParam({
+    name: 'notificationId',
+    description: 'ID of notification you want to get',
+  })
+  @ApiResponse({ status: 200, type: Notification })
+  @UseGuards(JwtAuthGuard)
+  @Get('notifications/:notificationId/read')
+  async markNotificationAsRead(
+    @Param('notificationId', ParseIntPipe) notificationId: number,
+  ) {
+    return this.userService.markNotificationAsRead(notificationId);
   }
 
   @ApiOperation({ summary: 'Get one user by id' })
