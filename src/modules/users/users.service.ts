@@ -26,6 +26,7 @@ import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.serv
 import { Period } from 'src/common/enums/period.enum';
 import { QuizzesService } from '../quizzes/quizzes.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
 export class UsersService {
@@ -50,6 +51,18 @@ export class UsersService {
   ): Promise<PaginatedResult<User[]>> {
     Logger.log('GET:/users -> all users have been received');
     return this.userRepository.findAll(paginationDto);
+  }
+
+  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+  async notifyInactiveUsers() {
+    const users = await this.userRepository.findInactiveUsers();
+
+    for (const user of users) {
+      const notification = await this.notificationsService.create(
+        user.id,
+        'You haven`t comleted any quizzes for 24 hours',
+      );
+    }
   }
 
   async findById(id: number): Promise<User | null> {
@@ -250,11 +263,13 @@ export class UsersService {
     userId: number,
     answers: number,
     rightAnswers: number,
+    completedAt: Date,
   ) {
     const user = await this.userRepository.updateUserOverallScore(
       userId,
       answers,
       rightAnswers,
+      completedAt,
     );
 
     return user;

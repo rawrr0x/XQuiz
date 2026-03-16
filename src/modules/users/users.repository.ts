@@ -1,7 +1,7 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { BaseRepository } from '../../common/base.repository';
 import { User } from './user.entity';
-import { Repository } from 'typeorm';
+import { LessThan, Repository } from 'typeorm';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Role } from 'src/common/enums/role.enum';
@@ -14,6 +14,18 @@ export class UserRepository extends BaseRepository<User> {
 
   async findOneByEmail(email: string): Promise<User | null> {
     return this.repository.findOneBy({ email });
+  }
+
+  async findInactiveUsers() {
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() - 1);
+    currentDate.setHours(0, 0, 0, 0);
+
+    const users = await this.repository.find({
+      where: { lastAttemptDate: LessThan(currentDate) },
+    });
+
+    return users;
   }
 
   async create(email: string, name: string, password: string): Promise<User> {
@@ -43,6 +55,7 @@ export class UserRepository extends BaseRepository<User> {
     userId: number,
     answers: number,
     rightAnswers: number,
+    completedAt: Date,
   ) {
     const user = await this.findOneById(userId);
 
@@ -63,6 +76,7 @@ export class UserRepository extends BaseRepository<User> {
       rightAnswersAmount: currentRightAnswersAmount,
       attemptsAmount: updatedAttemptsAmount,
       overallScore: updatedOverallScore,
+      lastAttemptDate: completedAt,
     });
 
     return this.findOneById(user.id);
