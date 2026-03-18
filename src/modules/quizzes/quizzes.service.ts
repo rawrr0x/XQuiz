@@ -247,6 +247,7 @@ export class QuizzesService {
         userId,
         quizAttempt.answersCount,
         quizAttempt.rightAnswersCount,
+        quizAttempt.createdAt,
       );
 
       const attemptReturn: CachedQuizAttempt = {

@@ -37,6 +37,9 @@ export class User extends BaseEntity {
   @Column({ default: 0 })
   attemptsAmount: number;
 
+  @Column({ nullable: true })
+  lastAttemptDate: Date;
+
   @Column({ type: 'float', default: 0 })
   overallScore: number;
 
