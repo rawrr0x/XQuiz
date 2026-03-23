@@ -4,7 +4,7 @@ import { User } from './user.entity';
 import { LessThan, Repository } from 'typeorm';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { Role } from 'src/common/enums/role.enum';
+import { Role } from '../../common/enums/role.enum';
 
 @Injectable()
 export class UserRepository extends BaseRepository<User> {

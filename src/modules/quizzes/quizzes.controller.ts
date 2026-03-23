@@ -22,10 +22,10 @@ import {
 import { QuizzesService } from './quizzes.service';
 import { CreateQuizRequestDto } from './dto/create-quiz-request.dto';
 import { OwnerGuard } from '../companies/guards/owner.guard';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 import { Quiz } from './quiz.entity';
 import { UpdateQuizRequestDto } from './dto/update-quiz-request.dto';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { User } from '../users/user.entity';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import type { Response } from 'express';

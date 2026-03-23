@@ -5,8 +5,8 @@ import { UserRepository } from '../users/users.repository';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt';
-import { AuthResult } from 'src/common/interfaces/auth-result.interface';
-import { JwtPayload } from 'src/common/interfaces/jwt-payload.interface';
+import { AuthResult } from '../../common/interfaces/auth-result.interface';
+import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()

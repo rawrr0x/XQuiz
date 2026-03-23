@@ -3,8 +3,8 @@ import { BaseRepository } from '../../common/base.repository';
 import { Notification } from './notification.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
 
 @Injectable()
 export class NotificationRepository extends BaseRepository<Notification> {

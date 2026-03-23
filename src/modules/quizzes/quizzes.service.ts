@@ -11,7 +11,7 @@ import { QuizRepository } from './quiz.repository';
 import { QuestionsService } from './questions/questions.service';
 import { AnswersService } from './answers/answers.service';
 import { Quiz } from './quiz.entity';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 import { UpdateQuizRequestDto } from './dto/update-quiz-request.dto';
 import { UsersService } from '../users/users.service';
 import { CompaniesService } from '../companies/companies.service';
@@ -19,12 +19,12 @@ import { CompanyMembersService } from '../company-members/company-members.servic
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import { QuizAttemptsService } from './quiz-attempts/quiz-attempts.service';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
-import { CachedQuizAttempt } from 'src/common/interfaces/cached-quiz-attempt.interface';
-import { Period } from 'src/common/enums/period.enum';
-import { QuizAnalytics } from 'src/common/interfaces/quiz-analytics.interface';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
-import { LastCompletion } from 'src/common/interfaces/last-completion.interface';
-import { calculatePeriod } from 'src/common/utils/calculate-period.util';
+import { CachedQuizAttempt } from '../../common/interfaces/cached-quiz-attempt.interface';
+import { Period } from '../../common/enums/period.enum';
+import { QuizAnalytics } from '../../common/interfaces/quiz-analytics.interface';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
+import { LastCompletion } from '../../common/interfaces/last-completion.interface';
+import { calculatePeriod } from '../../common/utils/calculate-period.util';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()

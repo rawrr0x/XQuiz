@@ -5,8 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CompanyRepository } from './company.repository';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { PaginatedResult } from '../../common/utils/pagination/paginated-result.interface';
 import { Company } from './company.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { DataSource } from 'typeorm';
@@ -16,13 +16,13 @@ import { InviteService } from '../invites/invite.service';
 import { CreateInviteDto } from '../invites/dto/create-invite.dto';
 import { CompanyMembersService } from '../company-members/company-members.service';
 import { RequestService } from '../requests/request.service';
-import { Status } from 'src/common/enums/status.enum';
+import { Status } from '../../common/enums/status.enum';
 import { UsersService } from '../users/users.service';
-import { CompanyRole } from 'src/common/enums/company-role.enum';
+import { CompanyRole } from '../../common/enums/company-role.enum';
 import { CACHE_MANAGER, Cache } from '@nestjs/cache-manager';
 import { QuizAttemptsService } from '../quizzes/quiz-attempts/quiz-attempts.service';
 import { QuizzesService } from '../quizzes/quizzes.service';
-import { Period } from 'src/common/enums/period.enum';
+import { Period } from '../../common/enums/period.enum';
 
 @Injectable()
 export class CompaniesService {

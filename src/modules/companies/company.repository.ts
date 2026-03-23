@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { BaseRepository } from 'src/common/base.repository';
+import { BaseRepository } from '../../common/base.repository';
 import { Company } from './company.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 
 @Injectable()
 export class CompanyRepository extends BaseRepository<Company> {
