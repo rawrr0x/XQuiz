@@ -1,7 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  INestApplication,
+  NotFoundException,
+  ValidationPipe,
+} from '@nestjs/common';
 import request, { Response } from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -17,6 +19,13 @@ import cookieParser from 'cookie-parser';
 import { memberLoginData, memberRegisterData } from './mock-data/member';
 import { inviteCreateData } from './mock-data/invite';
 import { quizCreateData, quizSubmitData } from './mock-data/quiz';
+import { Invite } from '../src/modules/invites/invite.entity';
+import { Quiz } from '../src/modules/quizzes/quiz.entity';
+import { Company } from '../src/modules/companies/company.entity';
+import { User } from '../src/modules/users/user.entity';
+import { QuizAttempt } from '../src/modules/quizzes/quiz-attempts/quiz-attempt.entity';
+import { CompanyMember } from '../src/modules/company-members/company-member.entity';
+import { ErrorResponse } from './mock-data/error-response.interface';
 
 describe('Quizzes Controller (e2e)', () => {
   let app: INestApplication<App>;
@@ -31,6 +40,13 @@ describe('Quizzes Controller (e2e)', () => {
   let memberId: number;
   let inviteId: number;
   let quizId: number;
+  let memberBody: User;
+  let companyMemberBody: CompanyMember;
+  let companyBody: Company;
+  let inviteBody: Invite;
+  let quizBody: Quiz;
+  let quizAttemptBody: QuizAttempt;
+  let errorResponseBody: ErrorResponse;
 
   beforeAll(async () => {
     process.env.REDIS_HOST = 'localhost';
@@ -67,7 +83,8 @@ describe('Quizzes Controller (e2e)', () => {
     member = await agent.post('/auth/register').send(memberRegisterData);
 
     member = await agent.get('/users/me');
-    memberId = member.body.id;
+    memberBody = member.body as User;
+    memberId = memberBody.id;
   }, 60000);
 
   afterAll(async () => {
@@ -80,9 +97,10 @@ describe('Quizzes Controller (e2e)', () => {
       owner = await agent.post('/auth/login').send(ownerLoginData);
 
       company = await agent.post('/companies').send(companyCreateData);
-      companyId = company.body.id;
+      companyBody = company.body as Company;
+      companyId = companyBody.id;
 
-      expect(company.body.name).toBe(companyCreateData.name);
+      expect(companyBody.name).toBe(companyCreateData.name);
     });
   });
 
@@ -91,9 +109,23 @@ describe('Quizzes Controller (e2e)', () => {
       invite = await agent
         .post(`/companies/${companyId}/invites`)
         .send(inviteCreateData);
-      inviteId = invite.body.id;
 
-      expect(invite.body.userId).toBe(memberId);
+      inviteBody = invite.body as Invite;
+      inviteId = inviteBody.id;
+
+      expect(inviteBody.userId).toBe(memberId);
+    });
+
+    it('Invite wrong user to company', async () => {
+      inviteCreateData.userId = 123;
+
+      invite = await agent
+        .post(`/companies/${companyId}/invites`)
+        .send(inviteCreateData);
+
+      errorResponseBody = invite.body as ErrorResponse;
+
+      expect(errorResponseBody.message).toBe('Not Found');
     });
   });
 
@@ -103,7 +135,19 @@ describe('Quizzes Controller (e2e)', () => {
 
       const res = await agent.post(`/users/invites/accept/${inviteId}`);
 
-      expect(res.body.companyId).toBe(companyId);
+      companyMemberBody = res.body as CompanyMember;
+
+      expect(companyMemberBody.companyId).toBe(companyId);
+    });
+
+    it('Accept wrong invite from company', async () => {
+      member = await agent.post('/auth/login').send(memberLoginData);
+
+      const res = await agent.post(`/users/invites/accept/${123}`);
+
+      errorResponseBody = res.body as ErrorResponse;
+
+      expect(errorResponseBody.message).toBe('Not Found');
     });
   });
 
@@ -112,9 +156,31 @@ describe('Quizzes Controller (e2e)', () => {
       owner = await agent.post('/auth/login').send(ownerLoginData);
 
       quiz = await agent.post(`/quizzes/${companyId}`).send(quizCreateData);
-      quizId = quiz.body.id;
+
+      quizBody = quiz.body as Quiz;
+      quizId = quizBody.id;
 
       expect(quiz.body).toMatchObject(quizCreateData);
+    });
+
+    it('Create quiz with wrong structure', async () => {
+      owner = await agent.post('/auth/login').send(ownerLoginData);
+
+      const correctMaxAnswersCount =
+        quizCreateData.questions[0].maxAnswersCount;
+      quizCreateData.questions[0].maxAnswersCount = 23;
+
+      const res = await agent
+        .post(`/quizzes/${companyId}`)
+        .send(quizCreateData);
+
+      errorResponseBody = res.body as ErrorResponse;
+
+      expect(errorResponseBody.message).toBe(
+        `Question must have minimum ${quizCreateData.questions[0].maxAnswersCount + 1} answers`,
+      );
+
+      quizCreateData.questions[0].maxAnswersCount = correctMaxAnswersCount;
     });
   });
 
@@ -130,7 +196,9 @@ describe('Quizzes Controller (e2e)', () => {
         .post(`/quizzes/${companyId}/submit/${quizId}`)
         .send(quizSubmitData);
 
-      expect(quiz.body.score).toBe(0.5);
+      quizAttemptBody = quiz.body as QuizAttempt;
+
+      expect(quizAttemptBody.score).toBe(0.5);
     });
   });
 
@@ -138,10 +206,12 @@ describe('Quizzes Controller (e2e)', () => {
     it('Get updated user info', async () => {
       const memberInfo = await agent.get('/users/me');
 
-      expect(memberInfo.body.overallScore).toBe(0.5);
-      expect(memberInfo.body.attemptsAmount).toBe(1);
-      expect(memberInfo.body.answersAmount).toBe(2);
-      expect(memberInfo.body.rightAnswersAmount).toBe(1);
+      memberBody = memberInfo.body as User;
+
+      expect(memberBody.overallScore).toBe(0.5);
+      expect(memberBody.attemptsAmount).toBe(1);
+      expect(memberBody.answersAmount).toBe(2);
+      expect(memberBody.rightAnswersAmount).toBe(1);
     });
   });
 });

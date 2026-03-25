@@ -1,35 +1,46 @@
+import { CACHE_MANAGER, type Cache } from '@nestjs/cache-manager';
+import { ConflictException } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
-import { CompaniesService } from '../companies/companies.service';
+import { mockedCompany } from '../../../test/mock-data/company';
+import { mockedMember } from '../../../test/mock-data/member';
+import {
+  mockedQuiz,
+  mockedQuizAttempt,
+  quizSubmitData,
+} from '../../../test/mock-data/quiz';
+import { CompanyMember } from '../company-members/company-member.entity';
 import { CompanyMembersService } from '../company-members/company-members.service';
+import { Company } from '../companies/company.entity';
+import { CompaniesService } from '../companies/companies.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
 import { AnswersService } from './answers/answers.service';
-import { QuestionsService } from './questions/questions.service';
+import { QuizAttempt } from './quiz-attempts/quiz-attempt.entity';
 import { QuizAttemptsService } from './quiz-attempts/quiz-attempts.service';
+import { QuestionsService } from './questions/questions.service';
+import { Quiz } from './quiz.entity';
 import { QuizRepository } from './quiz.repository';
 import { QuizzesService } from './quizzes.service';
-import { mockedMember } from '../../../test/mock-data/member';
-import { Test, TestingModule } from '@nestjs/testing';
-import { mockedQuiz, mockedQuizAttempt } from '../../../test/mock-data/quiz';
-import { mockedCompany } from '../../../test/mock-data/company';
 import { mockedCorrectAnswer } from '../../../test/mock-data/answers';
-import { Quiz } from './quiz.entity';
-import { Company } from '../companies/company.entity';
-import { CompanyMember } from '../company-members/company-member.entity';
-import { User } from '../users/user.entity';
-import { QuizAttempt } from './quiz-attempts/quiz-attempt.entity';
+import { Answer } from './answers/answer.entity';
 
 describe('QuizzesService', () => {
   let quizzesService: QuizzesService;
   let quizRepository: jest.Mocked<QuizRepository>;
-  let questionsService: jest.Mocked<QuestionsService>;
   let answersService: jest.Mocked<AnswersService>;
   let usersService: jest.Mocked<UsersService>;
   let companiesService: jest.Mocked<CompaniesService>;
   let companyMembersService: jest.Mocked<CompanyMembersService>;
-  let notificationsService: jest.Mocked<NotificationsService>;
   let quizAttemptsService: jest.Mocked<QuizAttemptsService>;
-  let dataSource: jest.Mocked<DataSource>;
+  let cache: jest.Mocked<Cache>;
+
+  const mockedUser = mockedMember as unknown as User;
+
+  const transaction = jest.fn(
+    async <T>(callback: () => Promise<T> | T): Promise<T> => callback(),
+  );
 
   beforeEach(async () => {
     const mockedQuizRepository = {
@@ -37,6 +48,7 @@ describe('QuizzesService', () => {
       findOneById: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     };
 
     const mockedQuestionsService = {
@@ -73,8 +85,7 @@ describe('QuizzesService', () => {
     };
 
     const mockedDataSource = {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      transaction: jest.fn((callback) => callback()),
+      transaction,
     };
 
     const mockedCache: jest.Mocked<Cache> = {
@@ -122,7 +133,7 @@ describe('QuizzesService', () => {
           useValue: mockedDataSource,
         },
         {
-          provide: 'CACHE_MANAGER',
+          provide: CACHE_MANAGER,
           useValue: mockedCache,
         },
       ],
@@ -130,28 +141,30 @@ describe('QuizzesService', () => {
 
     quizzesService = module.get<QuizzesService>(QuizzesService);
     quizRepository = module.get(QuizRepository);
-    questionsService = module.get(QuestionsService);
     answersService = module.get(AnswersService);
     usersService = module.get(UsersService);
     companiesService = module.get(CompaniesService);
     companyMembersService = module.get(CompanyMembersService);
-    notificationsService = module.get(NotificationsService);
     quizAttemptsService = module.get(QuizAttemptsService);
-    dataSource = module.get(DataSource);
+    cache = module.get(CACHE_MANAGER);
 
     quizRepository.findFullQuiz.mockResolvedValue(mockedQuiz as Quiz);
     companiesService.findOneById.mockResolvedValue(mockedCompany as Company);
     companyMembersService.findCompanyMember.mockResolvedValue(
       mockedMember as unknown as CompanyMember,
     );
+    usersService.findById.mockResolvedValue(mockedUser);
+    cache.get.mockResolvedValue([]);
+    cache.set.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
+    transaction.mockClear();
   });
 
   describe('startQuiz', () => {
-    it('return quiz to client', async () => {
+    it('user have attempts to take a quiz', async () => {
       quizAttemptsService.findQuizAttempts.mockResolvedValue([]);
 
       const result = await quizzesService.startQuiz(
@@ -161,32 +174,97 @@ describe('QuizzesService', () => {
       );
 
       expect(result).toMatchObject(mockedQuiz);
+      expect(companyMembersService.findCompanyMember.mock.calls[0]).toEqual([
+        mockedQuiz.companyId,
+        mockedMember.id,
+      ]);
+    });
+
+    it('user don`t have attempts to take a quiz', async () => {
+      quizAttemptsService.findQuizAttempts.mockResolvedValue([
+        { id: 1 },
+      ] as QuizAttempt[]);
+
+      await expect(
+        quizzesService.startQuiz(
+          mockedMember.id,
+          mockedCompany.id,
+          mockedQuiz.id,
+        ),
+      ).rejects.toThrow(
+        new ConflictException('You have used up your attempts for this quiz'),
+      );
+
+      expect(quizAttemptsService.findQuizAttempts.mock.calls).toHaveLength(1);
     });
   });
 
   describe('submitQuiz', () => {
-    it('return quiz attempt result (1/2 correct answers)', async () => {
-      usersService.findById.mockResolvedValue(mockedMember as unknown as User);
-      answersService.findCorrectAnswer.mockResolvedValue(
-        mockedCorrectAnswer as any,
-      );
+    it('submiting quiz (1/2 correct answers)', async () => {
+      answersService.findCorrectAnswer
+        .mockResolvedValueOnce(mockedCorrectAnswer as Answer)
+        .mockResolvedValueOnce(null);
+
       quizAttemptsService.create.mockResolvedValue(
         mockedQuizAttempt as unknown as QuizAttempt,
       );
 
-      const rightQuestions = 1;
-      const questions = mockedQuiz.questions.length;
-      const score = rightQuestions / questions;
+      const result = await quizzesService.submitQuiz(
+        mockedMember.id,
+        quizSubmitData,
+      );
 
-      const result = await quizAttemptsService.create({
-        memberId: mockedMember.id,
+      expect(transaction).toHaveBeenCalledTimes(1);
+      expect(
+        companyMembersService.updateMemberAverageScore.mock.calls,
+      ).toHaveLength(1);
+      expect(usersService.updateUserOverallScore.mock.calls).toHaveLength(1);
+      expect(quizAttemptsService.create.mock.calls[0]).toEqual([
+        {
+          memberId: mockedMember.id,
+          quizId: mockedQuiz.id,
+          answersCount: 2,
+          rightAnswersCount: 1,
+          score: 0.5,
+        },
+      ]);
+      expect(result).toMatchObject({
+        id: mockedQuizAttempt.id,
+        userId: mockedMember.id,
+        userEmail: mockedMember.email,
         quizId: mockedQuiz.id,
-        answersCount: questions,
-        rightAnswersCount: rightQuestions,
-        score,
+        companyId: mockedCompany.id,
+        score: 0.5,
+        answers: 2,
+        rightAnswers: 1,
       });
+    });
 
-      expect(result).toMatchObject(mockedQuizAttempt);
+    it('invalid quiz submiting', async () => {
+      const invalidSubmitDto = {
+        ...quizSubmitData,
+        questions: [
+          {
+            ...quizSubmitData.questions[0],
+            answers: [],
+          },
+          quizSubmitData.questions[1],
+        ],
+      };
+
+      await expect(
+        quizzesService.submitQuiz(mockedMember.id, invalidSubmitDto),
+      ).rejects.toThrow(
+        new ConflictException(
+          'For question with ID:1 are available only 1 answers',
+        ),
+      );
+
+      expect(
+        companyMembersService.updateMemberAverageScore.mock.calls,
+      ).toHaveLength(0);
+      expect(usersService.updateUserOverallScore.mock.calls).toHaveLength(0);
+      expect(cache.set.mock.calls).toHaveLength(0);
     });
   });
 });
