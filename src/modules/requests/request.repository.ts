@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { BaseRepository } from 'src/common/base.repository';
+import { BaseRepository } from '../../common/base.repository';
 import { Request } from './request.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateRequestDto } from './dto/create-request.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { PaginatedResult } from '../../common/utils/pagination/paginated-result.interface';
 
 @Injectable()
 export class RequestRepository extends BaseRepository<Request> {

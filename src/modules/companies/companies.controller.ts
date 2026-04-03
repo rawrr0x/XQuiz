@@ -19,10 +19,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 import { CompaniesService } from './companies.service';
 import { CreateCompanyDto } from './dto/create-company.dto';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { User } from '../users/user.entity';
 import { Company } from './company.entity';
@@ -32,7 +32,7 @@ import { OwnerGuard } from './guards/owner.guard';
 import { Invite } from '../invites/invite.entity';
 import type { Response } from 'express';
 import { Parser } from 'json2csv';
-import { Period } from 'src/common/enums/period.enum';
+import { Period } from '../../common/enums/period.enum';
 import { AnalyticsQueryDto } from './dto/analytics-query.dto';
 
 @ApiTags('companies')

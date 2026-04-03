@@ -22,17 +22,17 @@ import {
 } from '@nestjs/swagger';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User } from './user.entity';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { PaginatedResult } from 'src/common/utils/pagination/paginated-result.interface';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { PaginatedResult } from '../../common/utils/pagination/paginated-result.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Invite } from '../invites/invite.entity';
 import { CompanyMember } from '../company-members/company-member.entity';
 import { Company } from '../companies/company.entity';
 import { CreateRequestDto } from '../requests/dto/create-request.dto';
 import type { Response } from 'express';
 import { Parser } from 'json2csv';
-import { Period } from 'src/common/enums/period.enum';
+import { Period } from '../../common/enums/period.enum';
 import { Notification } from '../notifications/notification.entity';
 
 @ApiTags('users')

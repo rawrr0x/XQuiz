@@ -7,9 +7,9 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { JwtPayload } from 'src/common/interfaces/jwt-payload.interface';
+import { JwtPayload } from '../../common/interfaces/jwt-payload.interface';
 import { UsersService } from '../users/users.service';
-import { SocketClientData } from 'src/common/interfaces/socket-client-data.interface';
+import { SocketClientData } from '../../common/interfaces/socket-client-data.interface';
 
 @WebSocketGateway({
   cors: {

@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { passportJwtSecret } from 'jwks-rsa';
-import { UserRepository } from 'src/modules/users/users.repository';
-import { Auth0JwtPayload } from 'src/common/interfaces/auth0-jwt-payload.interface';
+import { UserRepository } from '../../../modules/users/users.repository';
+import { Auth0JwtPayload } from '../../../common/interfaces/auth0-jwt-payload.interface';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
