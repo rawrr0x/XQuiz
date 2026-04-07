@@ -14,6 +14,7 @@ import { REDIS_TTL } from '../../common/constants';
           socket: {
             host: configService.getOrThrow<string>('REDIS_HOST'),
             port: Number(configService.getOrThrow<string>('REDIS_PORT')),
+            tls: true,
           },
           ttl: REDIS_TTL,
         }),
