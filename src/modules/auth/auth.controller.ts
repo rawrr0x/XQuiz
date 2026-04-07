@@ -15,10 +15,10 @@ import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   ACCESS_TOKEN_MAX_AGE,
   REFRESH_TOKEN_MAX_AGE,
-} from 'src/common/constants';
-import { JwtCookieRequest } from 'src/common/interfaces/jwt-cookie-request.interface';
+} from '../../common/constants';
+import { JwtCookieRequest } from '../../common/interfaces/jwt-cookie-request.interface';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { setTokenToCookies } from 'src/common/utils/set-token-to-cookies.util';
+import { setTokenToCookies } from '../../common/utils/set-token-to-cookies.util';
 
 @ApiTags('Authorization')
 @Controller('auth')

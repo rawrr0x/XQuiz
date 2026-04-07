@@ -1,14 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { BaseRepository } from 'src/common/base.repository';
+import { BaseRepository } from '../../common/base.repository';
 import { CompanyMember } from './company-member.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
-import { MemberReturn } from 'src/common/interfaces/member-return.interface';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
+import { MemberReturn } from '../../common/interfaces/member-return.interface';
 import { Company } from '../companies/company.entity';
-import { CompanyRole } from 'src/common/enums/company-role.enum';
-import { MemberAnalytics } from 'src/common/interfaces/member-analytics.interface';
+import { CompanyRole } from '../../common/enums/company-role.enum';
+import { MemberAnalytics } from '../../common/interfaces/member-analytics.interface';
 
 @Injectable()
 export class CompanyMemberRepository extends BaseRepository<CompanyMember> {

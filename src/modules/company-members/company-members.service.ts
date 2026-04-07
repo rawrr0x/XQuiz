@@ -1,13 +1,13 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { CompanyMemberRepository } from './company-member.repository';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 import { CompanyMember } from './company-member.entity';
-import { CompanyRole } from 'src/common/enums/company-role.enum';
-import { Period } from 'src/common/enums/period.enum';
-import { calculatePeriod } from 'src/common/utils/calculate-period.util';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
-import { MemberReturn } from 'src/common/interfaces/member-return.interface';
-import { MemberLastCompletion } from 'src/common/interfaces/member-last-completion.interface';
+import { CompanyRole } from '../../common/enums/company-role.enum';
+import { Period } from '../../common/enums/period.enum';
+import { calculatePeriod } from '../../common/utils/calculate-period.util';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
+import { MemberReturn } from '../../common/interfaces/member-return.interface';
+import { MemberLastCompletion } from '../../common/interfaces/member-last-completion.interface';
 
 @Injectable()
 export class CompanyMembersService {

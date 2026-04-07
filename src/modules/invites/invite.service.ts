@@ -10,7 +10,7 @@ import { CreateInviteDto } from './dto/create-invite.dto';
 import { UsersService } from '../users/users.service';
 import { CompaniesService } from '../companies/companies.service';
 import { CompanyMembersService } from '../company-members/company-members.service';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 
 @Injectable()
 export class InviteService {

@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { BaseRepository } from 'src/common/base.repository';
+import { Injectable } from '@nestjs/common';
+import { BaseRepository } from '../../common/base.repository';
 import { Invite } from './invite.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateInviteDto } from './dto/create-invite.dto';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
 
 @Injectable()
 export class InviteRepository extends BaseRepository<Invite> {

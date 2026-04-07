@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationRepository } from './notifications.repository';
 import { NotificationsGateway } from './notifications.gateway';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
 
 @Injectable()
 export class NotificationsService {

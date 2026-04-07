@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsString, MinLength } from 'class-validator';
-import { AnswerType } from 'src/common/enums/answer-type.enum';
+import { AnswerType } from '../../../../common/enums/answer-type.enum';
 
 export class CreateAnswerDto {
   @ApiProperty({ description: 'Title for answer' })

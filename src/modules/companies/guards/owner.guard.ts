@@ -7,10 +7,10 @@ import {
 } from '@nestjs/common';
 import { CompaniesService } from '../companies.service';
 import { Request } from 'express';
-import { UsersService } from 'src/modules/users/users.service';
-import { User } from 'src/modules/users/user.entity';
-import { CompanyMembersService } from 'src/modules/company-members/company-members.service';
-import { CompanyRole } from 'src/common/enums/company-role.enum';
+import { UsersService } from '../../../modules/users/users.service';
+import { User } from '../../../modules/users/user.entity';
+import { CompanyMembersService } from '../../../modules/company-members/company-members.service';
+import { CompanyRole } from '../../../common/enums/company-role.enum';
 
 @Injectable()
 export class OwnerGuard implements CanActivate {

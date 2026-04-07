@@ -4,8 +4,8 @@ import { Quiz } from './quiz.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, Repository } from 'typeorm';
 import { CreateQuizDto } from './dto/create-quiz.dto';
-import { PaginationDto } from 'src/common/utils/pagination/pagination.dto';
-import { Pagination } from 'src/common/utils/pagination/pagination.util';
+import { PaginationDto } from '../../common/utils/pagination/pagination.dto';
+import { Pagination } from '../../common/utils/pagination/pagination.util';
 import { UpdateQuizRequestDto } from './dto/update-quiz-request.dto';
 
 @Injectable()
