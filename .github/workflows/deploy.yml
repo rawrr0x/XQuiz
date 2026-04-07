@@ -47,8 +47,9 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd var/www/app
+            cd /var/www/app
             npm ci --omit=dev
-            pkill -f "node dist/main" || true
-            nohup node dist/main.js > var/www/app/app.log 2>&1 &
-            echo "App started PID: $!"
+            pm2 stop xquiz || true
+            pm2 delete xquiz || true
+            pm2 start dist/main.js --name xquiz
+            pm2 save
