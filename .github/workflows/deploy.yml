@@ -47,7 +47,7 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd /var/www/app
+            cd var/www/app
             npm ci --omit=dev
             pm2 stop xquiz || true
             pm2 delete xquiz || true
