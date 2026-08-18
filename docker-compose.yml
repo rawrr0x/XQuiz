@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  xquiz-backend:
+    container_name: xquiz-backend
+    build:
+      context: .
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - 5000:5000
+    command: npm run start:dev
+    depends_on:
+      - xquiz-postgres
+      - xquiz-redis
+    restart: always
+  xquiz-postgres:
+    container_name: xquiz-postgres
+    image: postgres:18
+    env_file:
+      - .env
+    environment:
+      PGDATA: /var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: always
+  xquiz-redis:
+    container_name: xquiz-redis
+    image: redis:7-alpine
+    ports:
+      - '${REDIS_PORT}:6379'
+    volumes:
+      - redis-data:/data
+    restart: always
+
+volumes:
+  pg_data:
+  redis-data:
